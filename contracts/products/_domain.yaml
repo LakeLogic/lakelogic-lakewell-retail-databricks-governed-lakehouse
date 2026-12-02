@@ -105,3 +105,18 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+  - id: gold_product_pricing
+    name: Gold Product Pricing
+    description: Tracks the pricing history and details of gold products.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_price_list
+      name: Gold — Fact Price List
+      kind: table
+      required: true
+    - id: gold_dim_product
+      name: Gold — Dim Product (SCD2)
+      kind: table
+      required: true

@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_online_order'
   system: online
   domain: sales
+  data_product: online_order_events
+  data_product_output: gold_fact_online_order
 
 model:
   fields:
