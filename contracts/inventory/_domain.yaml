@@ -138,3 +138,50 @@ concepts:
       product and quantity on hand.
     also_called:
     - Snapshot
+relationships:
+- from: Stock Movement
+  verb: identifies
+  to: Product Catalogue
+  cardinality: one_to_many
+  x-columns:
+    Product Catalogue: stock_code
+    Stock Movement: movement_id
+- from: Store Directory
+  verb: records
+  to: Goods Receipt Line
+  cardinality: one_to_many
+  x-columns:
+    Goods Receipt Line: store_code
+    Store Directory: store_code
+- from: Store Directory
+  verb: captures
+  to: Inventory Snapshot
+  cardinality: one_to_many
+  x-columns:
+    Inventory Snapshot: store_code
+    Store Directory: store_code
+- from: Store Directory
+  verb: delivers to
+  to: Procurement Order Line
+  cardinality: one_to_many
+  x-columns:
+    Procurement Order Line: deliver_to_store
+    Store Directory: store_code
+- from: Store Directory
+  verb: tracks
+  to: Stock Movement
+  cardinality: one_to_many
+  x-columns:
+    Stock Movement: store_code
+    Store Directory: store_code
+- from: Store Directory
+  verb: generates
+  to: Point-of-Sale Transaction
+  cardinality: one_to_many
+  x-columns:
+    Point-of-Sale Transaction: store_code
+    Store Directory: store_code
+- from: Store Directory
+  verb: receives
+  to: Customer Review
+  cardinality: one_to_many
