@@ -68,3 +68,9 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Event Types
+  aggregation: count_distinct
+  expr: event_type
+  additivity: additive
+  description: Count of distinct event types.
