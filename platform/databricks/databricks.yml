@@ -23,7 +23,7 @@ variables:
     default: ''
   lakelogic_version:
     description: The LakeLogic version installed (from the deployment target).
-    default: 2.9.0
+    default: 2.9.1
   lakelogic_wheel:
     description: Path to a LakeLogic wheel in a Volume. Blank installs from PyPI.
     default: ''
@@ -57,7 +57,7 @@ targets:
     default: true
     variables:
       catalog: lakewell_retail_dev
-      lakelogic_version: 2.9.0
+      lakelogic_version: 2.9.1
       lakelogic_wheel: ''
       telemetry_key_scope: ''
       telemetry_key_secret: ''
