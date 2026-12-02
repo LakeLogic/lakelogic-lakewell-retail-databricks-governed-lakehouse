@@ -105,3 +105,37 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+concepts:
+  Customer Profile:
+    definition: A cleansed record of each member's personal details and membership
+      status.
+    identifier: crm_member_id
+    also_called:
+    - Member
+  Member Matching Rule:
+    definition: The rule for determining which CRM member records belong to the same
+      member.
+    identifier: crm_member_id
+    also_called:
+    - Member match
+  Loyalty Card:
+    definition: A record of a loyalty card issued to a member, including card number
+      and status.
+    identifier: card_no
+    also_called:
+    - Card
+  Card Approval:
+    definition: An approved mapping of a loyalty card to a member, including approval
+      details.
+    identifier: card_no
+    also_called:
+    - Card mapping
+  Member Loyalty Card:
+    definition: A record of a loyalty card linked to a member, including card number
+      and member key.
+    identifier: card_no
+    also_called:
+    - Member card
+  Member status:
+    definition: 'grain: one row per status'
+    identifier: status

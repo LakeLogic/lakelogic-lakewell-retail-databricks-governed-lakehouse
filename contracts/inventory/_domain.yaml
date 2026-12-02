@@ -120,3 +120,21 @@ products:
       name: Gold — Dim Store (SCD2)
       kind: table
       required: true
+concepts:
+  Store Directory:
+    definition: A reference dataset of all physical retail locations, including their
+      names, regions, and opening dates.
+    identifier: store_code
+    also_called:
+    - Store
+  Stock Movement:
+    definition: A record of a stock movement, including product, location, and quantity
+      moved.
+    identifier: movement_id
+    also_called:
+    - Movement
+  Inventory Snapshot:
+    definition: A point-in-time record of the inventory levels at a store, including
+      product and quantity on hand.
+    also_called:
+    - Snapshot

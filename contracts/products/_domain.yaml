@@ -120,3 +120,21 @@ products:
       name: Gold — Dim Product (SCD2)
       kind: table
       required: true
+concepts:
+  Product Catalogue:
+    definition: A comprehensive list of all products the business sells or stocks,
+      including identifiers, names, and tax details.
+    identifier: sku
+    also_called:
+    - Product
+  Product Pricing:
+    definition: A record of the selling prices for each product, denominated in Thai
+      Baht.
+    also_called:
+    - Price list
+  Product Promotion:
+    definition: A record of a promotional campaign, including the discount percentage
+      and active date window.
+    identifier: promo_id
+    also_called:
+    - Promotion
