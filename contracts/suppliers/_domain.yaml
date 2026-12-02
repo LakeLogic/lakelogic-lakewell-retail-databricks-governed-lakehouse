@@ -139,3 +139,37 @@ concepts:
     also_called:
     - Supplier
   Po: {}
+relationships:
+- from: Delivery note line
+  verb: corresponds to
+  to: Goods Receipt Line
+  cardinality: unknown
+- from: Procurement Order Line
+  verb: generates
+  to: Delivery note line
+  cardinality: one_to_many
+  x-columns:
+    Delivery note line: po_id
+    Procurement Order Line: activity_date
+- from: Procurement Order Line
+  verb: corresponds to
+  to: Goods Receipt Line
+  cardinality: unknown
+- from: Supplier Directory
+  verb: supplies
+  to: Goods Receipt Line
+  cardinality: one_to_many
+  x-columns:
+    Goods Receipt Line: po_id
+    Supplier Directory: supplier_id
+- from: Supplier Directory
+  verb: supplies
+  to: Procurement Order Line
+  cardinality: one_to_many
+  x-columns:
+    Procurement Order Line: supplier_id
+    Supplier Directory: supplier_id
+- from: Po
+  verb: includes
+  to: Procurement Order Line
+  cardinality: unknown
