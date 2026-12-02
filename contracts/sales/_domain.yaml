@@ -213,3 +213,45 @@ relationships:
   verb: generates
   to: Customer Review
   cardinality: one_to_many
+- from: Online Order
+  verb: progresses through
+  to: Order Milestone
+  cardinality: unknown
+- from: Sale Line Item
+  verb: contributes to
+  to: Sale reconciliation
+  cardinality: unknown
+- from: Order Item
+  verb: contributes to
+  to: Sale reconciliation
+  cardinality: unknown
+- from: Order Milestone
+  verb: contributes to
+  to: Sale reconciliation
+  cardinality: unknown
+- from: Order event status
+  verb: classifies
+  to: Order Milestone
+  cardinality: one_to_many
+  x-columns:
+    Order Milestone: status
+    Order event status: status
+- from: Order status
+  verb: classifies
+  to: Online Order
+  cardinality: one_to_many
+  x-columns:
+    Online Order: status
+    Order status: status
+- from: Point-of-Sale Transaction
+  verb: contributes to
+  to: Sale reconciliation
+  cardinality: unknown
+- from: Customer Review
+  verb: contributes to
+  to: Daily
+  cardinality: unknown
+- from: Sale fact
+  verb: contributes to
+  to: Sale reconciliation
+  cardinality: unknown

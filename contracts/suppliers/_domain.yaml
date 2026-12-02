@@ -192,3 +192,11 @@ relationships:
   verb: includes
   to: Procurement Order Line
   cardinality: unknown
+- from: Po
+  verb: is referenced by
+  to: Delivery note line
+  cardinality: one_to_many
+- from: Po
+  verb: is referenced by
+  to: Goods Receipt Line
+  cardinality: one_to_many

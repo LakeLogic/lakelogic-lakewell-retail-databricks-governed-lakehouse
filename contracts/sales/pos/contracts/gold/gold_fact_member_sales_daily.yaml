@@ -63,6 +63,14 @@ model:
     required: true
     description: Net sales in baht, VAT (7%) excluded, rounded per line as Finance does,
       returns deducted.
+  - name: store_name
+    type: string
+    required: true
+    description: Current store name from the Gold store directory. Falls back to the store code when no unique current name is available.
+  - name: store_label
+    type: string
+    required: true
+    description: Current store name followed by the store code in parentheses. Falls back to the store code when no unique current name is available.
 
 primary_key:
 - sale_date
@@ -96,35 +104,56 @@ quality:
 transformations:
 - phase: pre
   sql: |-
+    WITH daily_sales AS (
+      SELECT
+        t.event_date AS sale_date,
+        t.store_code,
+        COALESCE(p.category, 'Unknown product') AS category,
+        pr.promo_id IS NOT NULL AS on_offer,
+        MAX(pr.promo_id) AS promo_id,
+        CASE
+          WHEN t.member_ref IS NULL OR TRIM(t.member_ref) = '' THEN 'no_member_id_captured'
+          WHEN c.card_no IS NULL THEN 'unresolved_member_reference'
+          ELSE 'matched_member'
+        END AS member_bucket,
+        COALESCE(t.staff_sale, false) AS staff_sale,
+        COUNT(DISTINCT t.txn_id) AS transactions,
+        COUNT(DISTINCT c.member_key) AS members,
+        CAST(SUM(
+          CASE WHEN t.event_type = 'return' THEN -1 ELSE 1 END
+          * FLOOR((ROUND((l.unit_price * l.qty - l.discount) * 100) * 100 + 53) / 107)
+        ) / 100 AS DECIMAL(14, 2)) AS net_sales_ex_vat
+      FROM source l
+      JOIN silver_pos_transaction t
+        ON l.txn_id = t.txn_id
+      LEFT JOIN gold_dim_member_card c
+        ON t.member_ref = c.card_no
+      LEFT JOIN silver_masters_product p
+        ON l.pos_code = p.pos_code
+      LEFT JOIN silver_masters_promotion pr
+        ON p.sku = pr.sku AND t.event_date BETWEEN pr.start_date AND pr.end_date
+      WHERE t.event_type IN ('sale', 'return')
+      GROUP BY 1, 2, 3, 4, 6, 7
+    ),
+    current_stores AS (
+      SELECT
+        store_code,
+        MAX(NULLIF(TRIM(store_name), '')) AS store_name
+      FROM gold_dim_store
+      WHERE is_current = true
+      GROUP BY store_code
+      HAVING COUNT(*) = 1
+    )
     SELECT
-      t.event_date AS sale_date,
-      t.store_code,
-      COALESCE(p.category, 'Unknown product') AS category,
-      pr.promo_id IS NOT NULL AS on_offer,
-      MAX(pr.promo_id) AS promo_id,
+      daily.*,
+      COALESCE(stores.store_name, daily.store_code) AS store_name,
       CASE
-        WHEN t.member_ref IS NULL OR TRIM(t.member_ref) = '' THEN 'no_member_id_captured'
-        WHEN c.card_no IS NULL THEN 'unresolved_member_reference'
-        ELSE 'matched_member'
-      END AS member_bucket,
-      COALESCE(t.staff_sale, false) AS staff_sale,
-      COUNT(DISTINCT t.txn_id) AS transactions,
-      COUNT(DISTINCT c.member_key) AS members,
-      CAST(SUM(
-        CASE WHEN t.event_type = 'return' THEN -1 ELSE 1 END
-        * FLOOR((ROUND((l.unit_price * l.qty - l.discount) * 100) * 100 + 53) / 107)
-      ) / 100 AS DECIMAL(14, 2)) AS net_sales_ex_vat
-    FROM source l
-    JOIN silver_pos_transaction t
-      ON l.txn_id = t.txn_id
-    LEFT JOIN gold_dim_member_card c
-      ON t.member_ref = c.card_no
-    LEFT JOIN silver_masters_product p
-      ON l.pos_code = p.pos_code
-    LEFT JOIN silver_masters_promotion pr
-      ON p.sku = pr.sku AND t.event_date BETWEEN pr.start_date AND pr.end_date
-    WHERE t.event_type IN ('sale', 'return')
-    GROUP BY 1, 2, 3, 4, 6, 7
+        WHEN stores.store_name IS NULL THEN daily.store_code
+        ELSE CONCAT(stores.store_name, ' (', daily.store_code, ')')
+      END AS store_label
+    FROM daily_sales daily
+    LEFT JOIN current_stores stores
+      ON daily.store_code = stores.store_code
 
 links:
 - name: silver_pos_transaction
@@ -139,6 +168,9 @@ links:
 - name: gold_dim_member_card
   type: table
   path: table:`{domain_catalog_prefix}_members`.{gold_layer}.{gold_layer}_dim_member_card
+- name: gold_dim_store
+  type: table
+  path: table:`{domain_catalog_prefix}_inventory`.{gold_layer}.{gold_layer}_dim_store
 
 materialization:
   strategy: overwrite
@@ -157,6 +189,8 @@ compliance:
   sensitivity: Internal
 metrics:
 - name: Net Sales Excluding VAT
+  also_called: [store net sales, store net sales excluding VAT]
+  date_column: sale_date
   of: Net Sales Excluding VAT
   aggregation: sum
   expr: net_sales_ex_vat
@@ -169,12 +203,76 @@ metrics:
   filter: member_bucket ='matched_member'
   additivity: additive
   description: The total number of distinct members attributed to matched sales.
-- name: Total Transactions
+- name: Member Sales Transactions
   of: Transactions
   aggregation: sum
   expr: transactions
   additivity: additive
   description: The total number of distinct transactions across all sales and returns.
+- name: Promoted Net Sales
+  date_column: sale_date
+  also_called: [promoted sales, net sales on offer, promotion sales, sales on promotion]
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: on_offer = true
+  unit: THB
+  additivity: additive
+  description: Store net sales in Thai baht excluding VAT and net of returns for products flagged as on offer on the sale date.
+- name: Matched Member Net Sales
+  date_column: sale_date
+  also_called: [matched loyalty sales, loyalty member net sales, matched member sales]
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: member_bucket = 'matched_member'
+  unit: THB
+  additivity: additive
+  description: Store net sales in Thai baht excluding VAT and net of returns from transactions attributed to a matched loyalty member.
+- name: Promoted Share of Net Sales
+  type: ratio
+  numerator: Promoted Net Sales
+  denominator: Net Sales Excluding VAT
+  date_column: sale_date
+  dimensions: [store_code, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [promoted sales share, promotion share of sales, percentage of sales on promotion]
+  description: Promoted store net sales divided by all store net sales excluding VAT for the same period and scope.
+- name: Matched Member Share of Store Net Sales
+  type: ratio
+  numerator: Matched Member Net Sales
+  denominator: Net Sales Excluding VAT
+  date_column: sale_date
+  dimensions: [store_code, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [share of sales from loyalty members, loyalty member sales share, percentage of store sales from matched loyalty members]
+  description: Matched-member store net sales divided by all store net sales excluding VAT for the same period and scope, including unresolved cards and no-card sales in the denominator.
+- name: Store Net Sales Excluding Staff Purchases
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: staff_sale = false
+  date_column: sale_date
+  unit: THB
+  additivity: additive
+  description: Store net sales excluding staff purchases and VAT, net of returns, in Thai baht.
+- name: Matched Member Net Sales Excluding Staff Purchases
+  aggregation: sum
+  expr: CASE WHEN member_bucket = 'matched_member' THEN net_sales_ex_vat ELSE 0 END
+  filter: staff_sale = false
+  date_column: sale_date
+  unit: THB
+  additivity: additive
+  description: Store net sales attributed to matched loyalty members, excluding staff purchases and VAT, net of returns, in Thai baht.
+- name: Finance Loyalty Sales Share
+  type: ratio
+  numerator: Matched Member Net Sales Excluding Staff Purchases
+  denominator: Store Net Sales Excluding Staff Purchases
+  date_column: sale_date
+  dimensions: [store_code, store_name, store_label, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [finance member sales share, loyalty sales share excluding staff, member share of sales excluding staff]
+  description: Share of store net sales attributed to matched loyalty members under the Finance reporting scope. Both amounts exclude staff purchases and VAT and are net of returns. The denominator includes unresolved cards and sales with no member ID.
 
 downstream:
   - type: semantic_model

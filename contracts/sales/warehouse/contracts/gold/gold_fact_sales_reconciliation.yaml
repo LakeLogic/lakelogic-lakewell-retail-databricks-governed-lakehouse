@@ -163,6 +163,7 @@ metrics:
   additivity: additive
   description: The total amount of adjustments made by Finance.
 - name: Residual Amount
+  also_called: [unexplained difference, unexplained balance, reconciliation residual]
   aggregation: sum
   expr: amount_baht
   filter: kind ='residual'
@@ -179,6 +180,31 @@ metrics:
   expr: step_order
   additivity: additive
   description: The number of steps in the reconciliation process.
+- name: Warehouse Net Sales
+  also_called: [warehouse sales, existing warehouse net sales, reported warehouse sales]
+  aggregation: sum
+  expr: amount_baht
+  filter: kind = 'total' AND step_order = 1
+  unit: THB
+  additivity: semi_additive
+  description: Net sales reported by the existing warehouse extract for the full loaded period, in Thai baht excluding VAT.
+- name: Finance Net Sales
+  also_called: [finance sales, finance definition of net sales, finance reported net sales]
+  aggregation: sum
+  expr: amount_baht
+  filter: kind = 'total' AND step_order = 6
+  unit: THB
+  additivity: semi_additive
+  description: Net sales under the illustrative Finance definition for the full loaded period, in Thai baht excluding VAT. Includes completed online sales net of refunds and excludes staff purchases.
+- name: Net Sales Reconciliation Adjustment
+  dimensions: [step, reason, kind]
+  also_called: [reconciling adjustments, sales bridge adjustments, adjustments by reason]
+  aggregation: sum
+  expr: amount_baht
+  filter: kind IN ('correction', 'scope', 'policy')
+  unit: THB
+  additivity: semi_additive
+  description: Signed adjustments from the warehouse to the Finance definition, in Thai baht excluding VAT. Includes corrections, scope and policy adjustments. Break down by reconciliation step or reason.
 
 downstream:
   - type: semantic_model

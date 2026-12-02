@@ -133,13 +133,13 @@ metrics:
   expr: product_sk
   additivity: non_additive
   description: The total number of distinct products sold.
-- name: Total Discount Applied
+- name: Online Discount Applied
   of: Discount
   aggregation: sum
   expr: average_discount
   additivity: additive
   description: The total discount amount applied across all order lines.
-- name: Total Units Sold
+- name: Online Units Sold
   of: Units
   aggregation: sum
   expr: units_sold

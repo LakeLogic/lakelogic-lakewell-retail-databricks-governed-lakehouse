@@ -107,7 +107,6 @@ metrics:
   - activity_date
 - name: On Hand Units Sum
   also_called:
-  - Total On Hand Units
   - Daily On Hand Units
   of: Stock Snapshot
   aggregation: sum
