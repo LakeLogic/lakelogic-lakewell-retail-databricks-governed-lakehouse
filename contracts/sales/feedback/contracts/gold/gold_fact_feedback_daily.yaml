@@ -89,3 +89,31 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Feedback Submissions
+  aggregation: sum
+  expr: submissions
+  additivity: additive
+  description: The total number of feedback submissions.
+  dimensions:
+  - feedback_date
+  - channel
+  - category
+- name: Low Ratings
+  aggregation: sum
+  expr: low_ratings
+  additivity: additive
+  description: The number of submissions rated 1 or 2 stars.
+  dimensions:
+  - feedback_date
+  - channel
+  - category
+- name: Needs Personal Data Review
+  aggregation: sum
+  expr: needs_personal_data_review
+  additivity: additive
+  description: The number of comments that need a personal data review.
+  dimensions:
+  - feedback_date
+  - channel
+  - category
