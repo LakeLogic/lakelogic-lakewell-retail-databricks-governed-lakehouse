@@ -120,3 +120,22 @@ products:
       name: Gold — Fact Purchase Order Line
       kind: table
       required: true
+concepts:
+  Procurement Order Line:
+    definition: A record of a specific line item on a purchase order, including supplier,
+      store, and product details.
+    also_called:
+    - Purchase order line
+  Delivery note line:
+    definition: 'grain: one row per delivery note line'
+  Goods Receipt Line:
+    definition: A record of a line item on a goods receipt, including product and
+      quantity received.
+    also_called:
+    - Good receipt line
+  Supplier Directory:
+    definition: A reference dataset of all suppliers, including their ID and name.
+    identifier: supplier_id
+    also_called:
+    - Supplier
+  Po: {}
