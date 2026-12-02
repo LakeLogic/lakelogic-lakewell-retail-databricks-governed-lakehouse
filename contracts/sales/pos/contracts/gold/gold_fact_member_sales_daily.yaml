@@ -147,6 +147,8 @@ compliance:
   sensitivity: Internal
 metrics:
 - name: Net Sales Excluding VAT
+  also_called: [store net sales, store net sales excluding VAT]
+  date_column: sale_date
   of: Net Sales Excluding VAT
   aggregation: sum
   expr: net_sales_ex_vat
@@ -165,6 +167,44 @@ metrics:
   expr: transactions
   additivity: additive
   description: The total number of distinct transactions across all sales and returns.
+- name: Promoted Net Sales
+  date_column: sale_date
+  also_called: [promoted sales, net sales on offer, promotion sales, sales on promotion]
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: on_offer = true
+  unit: THB
+  additivity: additive
+  description: Store net sales in Thai baht excluding VAT and net of returns for products flagged as on offer on the sale date.
+- name: Matched Member Net Sales
+  date_column: sale_date
+  also_called: [matched loyalty sales, loyalty member net sales, matched member sales]
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: member_bucket = 'matched_member'
+  unit: THB
+  additivity: additive
+  description: Store net sales in Thai baht excluding VAT and net of returns from transactions attributed to a matched loyalty member.
+- name: Promoted Share of Net Sales
+  type: ratio
+  numerator: Promoted Net Sales
+  denominator: Net Sales Excluding VAT
+  date_column: sale_date
+  dimensions: [store_code, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [promoted sales share, promotion share of sales, percentage of sales on promotion]
+  description: Promoted store net sales divided by all store net sales excluding VAT for the same period and scope.
+- name: Matched Member Share of Store Net Sales
+  type: ratio
+  numerator: Matched Member Net Sales
+  denominator: Net Sales Excluding VAT
+  date_column: sale_date
+  dimensions: [store_code, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [share of sales from loyalty members, loyalty member sales share, percentage of store sales from matched loyalty members]
+  description: Matched-member store net sales divided by all store net sales excluding VAT for the same period and scope, including unresolved cards and no-card sales in the denominator.
 
 downstream:
   - type: semantic_model
