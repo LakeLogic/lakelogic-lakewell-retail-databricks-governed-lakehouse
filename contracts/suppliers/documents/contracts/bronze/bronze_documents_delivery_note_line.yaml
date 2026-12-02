@@ -50,6 +50,10 @@ source:
   format: pdf
   partition:
     format: y_%Y/m_%m/d_%d/h_%H
+  # Incremental: the first load reads every date folder, later runs only new ones. Without it, a
+  # partitioned landing in the default full mode scans only the last 30 days (2026-12-01).
+  load_mode: incremental
+  watermark_strategy: pipeline_log
 
 extraction:
   provider: pdfplumber
