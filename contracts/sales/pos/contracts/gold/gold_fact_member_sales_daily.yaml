@@ -63,6 +63,14 @@ model:
     required: true
     description: Net sales in baht, VAT (7%) excluded, rounded per line as Finance does,
       returns deducted.
+  - name: store_name
+    type: string
+    required: true
+    description: Current store name from the Gold store directory. Falls back to the store code when no unique current name is available.
+  - name: store_label
+    type: string
+    required: true
+    description: Current store name followed by the store code in parentheses. Falls back to the store code when no unique current name is available.
 
 primary_key:
 - sale_date
@@ -86,35 +94,56 @@ quality:
 transformations:
 - phase: pre
   sql: |-
+    WITH daily_sales AS (
+      SELECT
+        t.event_date AS sale_date,
+        t.store_code,
+        COALESCE(p.category, 'Unknown product') AS category,
+        pr.promo_id IS NOT NULL AS on_offer,
+        MAX(pr.promo_id) AS promo_id,
+        CASE
+          WHEN t.member_ref IS NULL OR TRIM(t.member_ref) = '' THEN 'no_member_id_captured'
+          WHEN c.card_no IS NULL THEN 'unresolved_member_reference'
+          ELSE 'matched_member'
+        END AS member_bucket,
+        COALESCE(t.staff_sale, false) AS staff_sale,
+        COUNT(DISTINCT t.txn_id) AS transactions,
+        COUNT(DISTINCT c.member_key) AS members,
+        CAST(SUM(
+          CASE WHEN t.event_type = 'return' THEN -1 ELSE 1 END
+          * FLOOR((ROUND((l.unit_price * l.qty - l.discount) * 100) * 100 + 53) / 107)
+        ) / 100 AS DECIMAL(14, 2)) AS net_sales_ex_vat
+      FROM source l
+      JOIN silver_pos_transaction t
+        ON l.txn_id = t.txn_id
+      LEFT JOIN gold_dim_member_card c
+        ON t.member_ref = c.card_no
+      LEFT JOIN silver_masters_product p
+        ON l.pos_code = p.pos_code
+      LEFT JOIN silver_masters_promotion pr
+        ON p.sku = pr.sku AND t.event_date BETWEEN pr.start_date AND pr.end_date
+      WHERE t.event_type IN ('sale', 'return')
+      GROUP BY 1, 2, 3, 4, 6, 7
+    ),
+    current_stores AS (
+      SELECT
+        store_code,
+        MAX(NULLIF(TRIM(store_name), '')) AS store_name
+      FROM gold_dim_store
+      WHERE is_current = true
+      GROUP BY store_code
+      HAVING COUNT(*) = 1
+    )
     SELECT
-      t.event_date AS sale_date,
-      t.store_code,
-      COALESCE(p.category, 'Unknown product') AS category,
-      pr.promo_id IS NOT NULL AS on_offer,
-      MAX(pr.promo_id) AS promo_id,
+      daily.*,
+      COALESCE(stores.store_name, daily.store_code) AS store_name,
       CASE
-        WHEN t.member_ref IS NULL OR TRIM(t.member_ref) = '' THEN 'no_member_id_captured'
-        WHEN c.card_no IS NULL THEN 'unresolved_member_reference'
-        ELSE 'matched_member'
-      END AS member_bucket,
-      COALESCE(t.staff_sale, false) AS staff_sale,
-      COUNT(DISTINCT t.txn_id) AS transactions,
-      COUNT(DISTINCT c.member_key) AS members,
-      CAST(SUM(
-        CASE WHEN t.event_type = 'return' THEN -1 ELSE 1 END
-        * FLOOR((ROUND((l.unit_price * l.qty - l.discount) * 100) * 100 + 53) / 107)
-      ) / 100 AS DECIMAL(14, 2)) AS net_sales_ex_vat
-    FROM source l
-    JOIN silver_pos_transaction t
-      ON l.txn_id = t.txn_id
-    LEFT JOIN gold_dim_member_card c
-      ON t.member_ref = c.card_no
-    LEFT JOIN silver_masters_product p
-      ON l.pos_code = p.pos_code
-    LEFT JOIN silver_masters_promotion pr
-      ON p.sku = pr.sku AND t.event_date BETWEEN pr.start_date AND pr.end_date
-    WHERE t.event_type IN ('sale', 'return')
-    GROUP BY 1, 2, 3, 4, 6, 7
+        WHEN stores.store_name IS NULL THEN daily.store_code
+        ELSE CONCAT(stores.store_name, ' (', daily.store_code, ')')
+      END AS store_label
+    FROM daily_sales daily
+    LEFT JOIN current_stores stores
+      ON daily.store_code = stores.store_code
 
 links:
 - name: silver_pos_transaction
@@ -129,6 +158,9 @@ links:
 - name: gold_dim_member_card
   type: table
   path: table:`{domain_catalog_prefix}_members`.{gold_layer}.{gold_layer}_dim_member_card
+- name: gold_dim_store
+  type: table
+  path: table:`{domain_catalog_prefix}_inventory`.{gold_layer}.{gold_layer}_dim_store
 
 materialization:
   strategy: overwrite
@@ -226,7 +258,7 @@ metrics:
   numerator: Matched Member Net Sales Excluding Staff Purchases
   denominator: Store Net Sales Excluding Staff Purchases
   date_column: sale_date
-  dimensions: [store_code, category]
+  dimensions: [store_code, store_name, store_label, category]
   additivity: non_additive
   format: '0.0%'
   also_called: [finance member sales share, loyalty sales share excluding staff, member share of sales excluding staff]
