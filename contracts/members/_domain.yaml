@@ -139,3 +139,66 @@ concepts:
   Member status:
     definition: 'grain: one row per status'
     identifier: status
+relationships:
+- from: Customer Profile
+  verb: places
+  to: Online Order
+  cardinality: one_to_many
+  x-columns:
+    Online Order: online_customer_id
+    Customer Profile: crm_member_id
+- from: Customer Profile
+  verb: generates
+  to: Point-of-Sale Transaction
+  cardinality: one_to_many
+  x-columns:
+    Point-of-Sale Transaction: member_ref
+    Customer Profile: crm_member_id
+- from: Customer Profile
+  verb: has approved cards
+  to: Card Approval
+  cardinality: one_to_many
+- from: Customer Profile
+  verb: has loyalty card
+  to: Loyalty Card
+  cardinality: one_to_many
+- from: Member Loyalty Card
+  verb: is used in
+  to: Sale Line Item
+  cardinality: unknown
+- from: Customer Profile
+  verb: has loyalty card
+  to: Member Loyalty Card
+  cardinality: one_to_many
+- from: Customer Profile
+  verb: is matched by
+  to: Member Matching Rule
+  cardinality: one_to_many
+  x-columns:
+    Member Matching Rule: member_key
+    Customer Profile: crm_member_id
+- from: Member Loyalty Card
+  verb: is used for
+  to: Point-of-Sale Transaction
+  cardinality: one_to_many
+  x-columns:
+    Point-of-Sale Transaction: member_ref
+    Member Loyalty Card: card_no
+- from: Member Matching Rule
+  verb: has approved cards
+  to: Card Approval
+  cardinality: one_to_many
+- from: Member Matching Rule
+  verb: applies to
+  to: Loyalty Card
+  cardinality: one_to_many
+  x-columns:
+    Loyalty Card: crm_member_id
+    Member Matching Rule: crm_member_id
+- from: Member Matching Rule
+  verb: matches
+  to: Member Loyalty Card
+  cardinality: one_to_many
+  x-columns:
+    Member Loyalty Card: member_key
+    Member Matching Rule: crm_member_id
