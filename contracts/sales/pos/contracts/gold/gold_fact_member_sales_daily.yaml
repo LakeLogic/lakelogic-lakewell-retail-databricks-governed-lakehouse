@@ -205,6 +205,32 @@ metrics:
   format: '0.0%'
   also_called: [share of sales from loyalty members, loyalty member sales share, percentage of store sales from matched loyalty members]
   description: Matched-member store net sales divided by all store net sales excluding VAT for the same period and scope, including unresolved cards and no-card sales in the denominator.
+- name: Store Net Sales Excluding Staff Purchases
+  aggregation: sum
+  expr: net_sales_ex_vat
+  filter: staff_sale = false
+  date_column: sale_date
+  unit: THB
+  additivity: additive
+  description: Store net sales excluding staff purchases and VAT, net of returns, in Thai baht.
+- name: Matched Member Net Sales Excluding Staff Purchases
+  aggregation: sum
+  expr: CASE WHEN member_bucket = 'matched_member' THEN net_sales_ex_vat ELSE 0 END
+  filter: staff_sale = false
+  date_column: sale_date
+  unit: THB
+  additivity: additive
+  description: Store net sales attributed to matched loyalty members, excluding staff purchases and VAT, net of returns, in Thai baht.
+- name: Finance Loyalty Sales Share
+  type: ratio
+  numerator: Matched Member Net Sales Excluding Staff Purchases
+  denominator: Store Net Sales Excluding Staff Purchases
+  date_column: sale_date
+  dimensions: [store_code, category]
+  additivity: non_additive
+  format: '0.0%'
+  also_called: [finance member sales share, loyalty sales share excluding staff, member share of sales excluding staff]
+  description: Share of store net sales attributed to matched loyalty members under the Finance reporting scope. Both amounts exclude staff purchases and VAT and are net of returns. The denominator includes unresolved cards and sales with no member ID.
 
 downstream:
   - type: semantic_model
