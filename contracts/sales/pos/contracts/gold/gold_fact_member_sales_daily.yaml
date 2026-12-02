@@ -193,7 +193,7 @@ metrics:
   filter: member_bucket ='matched_member'
   additivity: additive
   description: The total number of distinct members attributed to matched sales.
-- name: Total Transactions
+- name: Member Sales Transactions
   of: Transactions
   aggregation: sum
   expr: transactions
