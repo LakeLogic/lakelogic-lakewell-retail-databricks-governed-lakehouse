@@ -168,7 +168,7 @@ relationships:
     Procurement Order Line: sku
     Product Catalogue: sku
 - from: Product Pricing
-  verb: has pricing for
+  verb: is priced in
   to: Product Catalogue
   cardinality: one_to_many
   x-columns:
@@ -210,3 +210,7 @@ relationships:
   x-columns:
     Customer Review: sku
     Product Catalogue: sku
+- from: Product Catalogue
+  verb: supplies product categories for
+  to: Daily
+  cardinality: unknown
