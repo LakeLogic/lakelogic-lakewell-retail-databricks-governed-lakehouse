@@ -22,7 +22,7 @@ model:
       specific promotions across systems.
   - name: sku
     type: string
-    required: false
+    required: true
     description: Stock Keeping Unit code that identifies the specific product included
       in the promotion.
   - name: start_date
