@@ -22,7 +22,7 @@ model:
       specific promotions across systems.
   - name: sku
     type: string
-    required: true
+    required: false
     description: Stock Keeping Unit code that identifies the specific product included
       in the promotion.
   - name: start_date
@@ -67,6 +67,13 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+quality:
+  row_rules:
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: Every promotion row names its product; sku is part of the key.
 
 transformations:
 - phase: pre
