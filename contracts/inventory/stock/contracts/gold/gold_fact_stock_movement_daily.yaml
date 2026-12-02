@@ -89,3 +89,31 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Net Units Moved Average
+  also_called:
+  - Average Units Moved
+  - Daily Average Units Moved
+  of: Stock Movement
+  aggregation: avg
+  expr: net_units_moved
+  unit: units
+  additivity: non_additive
+  description: The average number of units moved in stock transactions on a daily
+    basis.
+  date_column: activity_date
+  dimensions:
+  - activity_date
+- name: Net Units Moved Sum
+  also_called:
+  - Total Units Moved
+  - Daily Units Moved
+  of: Stock Movement
+  aggregation: sum
+  expr: net_units_moved
+  unit: units
+  additivity: additive
+  description: The total number of units moved in stock transactions on a daily basis.
+  date_column: activity_date
+  dimensions:
+  - activity_date
