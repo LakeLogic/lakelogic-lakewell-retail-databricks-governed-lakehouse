@@ -111,13 +111,13 @@ metrics:
   expr: avg_unit_price
   additivity: non_additive
   description: The average price per unit sold across all transaction lines.
-- name: Total Discount Applied
+- name: Till Discount Applied
   of: Total Discount
   aggregation: sum
   expr: total_discount
   additivity: additive
   description: The total amount of discount applied across all transaction lines.
-- name: Total Units Sold
+- name: Till Units Sold
   of: Units Sold
   aggregation: sum
   expr: units_sold

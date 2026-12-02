@@ -106,7 +106,6 @@ metrics:
   - activity_date
 - name: Net Units Moved Sum
   also_called:
-  - Total Units Moved
   - Daily Units Moved
   of: Stock Movement
   aggregation: sum

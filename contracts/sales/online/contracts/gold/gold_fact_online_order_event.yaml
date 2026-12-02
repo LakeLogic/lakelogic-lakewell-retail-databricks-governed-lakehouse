@@ -124,10 +124,10 @@ metrics:
   expr: order_id
   additivity: non_additive
   description: The total number of distinct order events recorded.
-- name: Number of Orders with Unknown Status
+- name: Number of Order Events with Unknown Status
   of: orders
   aggregation: count_distinct
   expr: order_id
   filter: status_sk = '-1'
   additivity: non_additive
-  description: The number of orders whose status is unknown.
+  description: The number of orders with at least one event whose status is unknown.
