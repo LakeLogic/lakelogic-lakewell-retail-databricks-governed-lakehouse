@@ -8,6 +8,8 @@ info:
   table_name: '{gold_layer}_fact_purchase_order_line'
   system: procurement
   domain: suppliers
+  data_product: supplier_purchase_orders
+  data_product_output: gold_fact_purchase_order_line
 
 model:
   fields:

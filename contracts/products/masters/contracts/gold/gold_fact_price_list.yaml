@@ -8,6 +8,8 @@ info:
   table_name: '{gold_layer}_fact_price_list'
   system: masters
   domain: products
+  data_product: gold_product_pricing
+  data_product_output: gold_fact_price_list
 
 model:
   fields:

@@ -105,3 +105,18 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+  - id: stock_movements
+    name: Stock Movements
+    description: Tracks stock movements and related store information.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_stock_movement
+      name: Gold — Fact Stock Movement
+      kind: table
+      required: true
+    - id: gold_dim_store
+      name: Gold — Dim Store (SCD2)
+      kind: table
+      required: true

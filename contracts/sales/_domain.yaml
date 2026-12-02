@@ -105,3 +105,18 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+  - id: online_order_events
+    name: Online Order Events
+    description: Tracks the status changes and actions associated with online orders.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_online_order_event
+      name: Gold — Fact Online Order Event
+      kind: table
+      required: true
+    - id: gold_fact_online_order
+      name: Gold — Fact Online Order
+      kind: table
+      required: true

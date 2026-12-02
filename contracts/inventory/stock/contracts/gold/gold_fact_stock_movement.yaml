@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_stock_movement'
   system: stock
   domain: inventory
+  data_product: stock_movements
+  data_product_output: gold_fact_stock_movement
 
 model:
   fields:
