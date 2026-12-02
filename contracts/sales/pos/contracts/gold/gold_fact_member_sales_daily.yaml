@@ -145,3 +145,23 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Net Sales Excluding VAT
+  of: Net Sales Excluding VAT
+  aggregation: sum
+  expr: net_sales_ex_vat
+  additivity: additive
+  description: The total net sales excluding VAT across all sales and returns.
+- name: Total Members
+  of: Members
+  aggregation: sum
+  expr: members
+  filter: member_bucket ='matched_member'
+  additivity: additive
+  description: The total number of distinct members attributed to matched sales.
+- name: Total Transactions
+  of: Transactions
+  aggregation: sum
+  expr: transactions
+  additivity: additive
+  description: The total number of distinct transactions across all sales and returns.

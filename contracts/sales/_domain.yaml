@@ -105,3 +105,92 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+  - id: online_order_events
+    name: Online Order Events
+    description: Tracks the status changes and actions associated with online orders.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_fact_online_order_event
+      name: Gold — Fact Online Order Event
+      kind: table
+      required: true
+    - id: gold_fact_online_order
+      name: Gold — Fact Online Order
+      kind: table
+      required: true
+concepts:
+  Online Order:
+    definition: A record of an online order, including the order ID, customer email,
+      and status.
+    identifier: order_id
+    also_called:
+    - Order
+  Point-of-Sale Transaction:
+    definition: A record of a transaction at a point-of-sale terminal, including transaction
+      ID and date.
+    identifier: txn_id
+    also_called:
+    - Transaction
+  Sale Line Item:
+    definition: A record of a line item from a point-of-sale transaction, including
+      product details and quantity sold.
+    also_called:
+    - Transaction line
+  Order Milestone:
+    definition: A record of an event or milestone in the lifecycle of an order.
+    also_called:
+    - Order event
+  Order Item:
+    definition: A record of a product line within an order, including product details
+      and quantity ordered.
+    also_called:
+    - Order line
+  Customer Review:
+    definition: A record of customer feedback, including rating and comment.
+    identifier: feedback_id
+    also_called:
+    - Customer feedback
+  Sale fact:
+    definition: The existing warehouse's sales fact, typed and checked but not corrected.
+      Its rules (duplicates loaded twice, staff sales in) are kept on purpose, so
+      the reconciliation can show what each one is worth.
+  Daily:
+    definition: 'grain: one row per feedback date, channel, store and product category.
+      How many customers gave feedback, the ratings they gave and how many comments
+      need a personal-data review. Online reviews have no store ("Online"); store
+      comments have no product ("Store visit"). No comment text: it stays in Silver,
+      where it is classified.'
+  Order event status:
+    definition: 'grain: one row per status'
+    identifier: status
+  Order status:
+    definition: 'grain: one row per status'
+    identifier: status
+  Sale reconciliation:
+    definition: 'grain: one row per line of the bridge from the existing warehouse
+      net sales to the illustrative Finance definition, for the whole period loaded.
+      The first row is the warehouse total (read from its own extract), then one row
+      per rule with its kind (correction, scope or policy) and amount, then the Finance
+      total and the residual left unexplained. Thai baht, VAT excluded. Every amount
+      is computed from governed tables: nothing is typed in.'
+relationships:
+- from: Point-of-Sale Transaction
+  verb: includes
+  to: Sale Line Item
+  cardinality: one_to_many
+  x-columns:
+    Sale Line Item: txn_id
+    Point-of-Sale Transaction: txn_id
+- from: Online Order
+  verb: contains
+  to: Order Item
+  cardinality: one_to_many
+  x-columns:
+    Order Item: order_id
+    Online Order: order_id
+- from: Online Order
+  verb: generates
+  to: Customer Review
+  cardinality: one_to_many

@@ -105,3 +105,24 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of active loyalty cards
+  of: active loyalty cards
+  aggregation: count_distinct
+  expr: card_no
+  filter: card_status = 'Active'
+  additivity: additive
+  description: The total number of unique active loyalty cards.
+- name: Number of loyalty cards
+  of: loyalty cards
+  aggregation: count_distinct
+  expr: card_no
+  additivity: additive
+  description: The total number of unique loyalty cards.
+- name: Number of replaced loyalty cards
+  of: replaced loyalty cards
+  aggregation: count_distinct
+  expr: card_no
+  filter: card_status = 'Replaced'
+  additivity: additive
+  description: The total number of unique replaced loyalty cards.

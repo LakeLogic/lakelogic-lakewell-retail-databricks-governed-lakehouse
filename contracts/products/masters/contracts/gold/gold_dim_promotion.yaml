@@ -75,3 +75,16 @@ transformations:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Average Discount Percentage
+  of: Discount
+  aggregation: avg
+  expr: discount_pct
+  additivity: non_additive
+  description: The average discount percentage across all promotions.
+- name: Number of Promotions
+  of: Promotion
+  aggregation: count_distinct
+  expr: promo_id
+  additivity: additive
+  description: The number of unique promotions.

@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_product'
   system: masters
   domain: products
+  data_product: gold_product_pricing
+  data_product_output: gold_dim_product
 
 model:
   fields:
@@ -133,3 +135,17 @@ transformations:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Current Products
+  of: Product
+  aggregation: count
+  expr: sku
+  filter: is_current = true
+  additivity: additive
+  description: The number of products currently active in the catalogue.
+- name: Number of Products
+  of: Product
+  aggregation: count_distinct
+  expr: sku
+  additivity: additive
+  description: The number of unique products in the catalogue.

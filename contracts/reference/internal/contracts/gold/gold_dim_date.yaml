@@ -137,3 +137,37 @@ external_logic:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Days in each month
+  aggregation: count_distinct
+  expr: year_month
+  additivity: non_additive
+  description: Count of distinct days in each month within the date range.
+- name: Days in each quarter
+  aggregation: count_distinct
+  expr: year_quarter
+  additivity: non_additive
+  description: Count of distinct days in each quarter within the date range.
+- name: Days in each year
+  aggregation: count_distinct
+  expr: year
+  additivity: non_additive
+  description: Count of distinct days in each year within the date range.
+- name: Total business days
+  aggregation: count
+  expr: is_business_day
+  filter: is_business_day = true
+  additivity: additive
+  description: Count of total business days within the date range.
+- name: Total holidays
+  aggregation: count
+  expr: is_holiday
+  filter: is_holiday = true
+  additivity: additive
+  description: Count of total holidays within the date range.
+- name: Total weekend days
+  aggregation: count
+  expr: is_weekend
+  filter: is_weekend = true
+  additivity: additive
+  description: Count of total weekend days within the date range.

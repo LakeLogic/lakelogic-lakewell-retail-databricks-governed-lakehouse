@@ -129,3 +129,22 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Total goods receipt lines
+  of: Goods receipt lines
+  aggregation: count_distinct
+  expr: receipt_id
+  additivity: non_additive
+  description: The total number of unique goods receipt lines.
+  dimensions:
+  - product_sk
+  - store_sk
+- name: Total received quantities
+  of: Received quantities
+  aggregation: sum
+  expr: total_received_qty
+  additivity: additive
+  description: The total number of units received.
+  dimensions:
+  - product_sk
+  - store_sk

@@ -149,3 +149,33 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Corrections Amount
+  aggregation: sum
+  expr: amount_baht
+  filter: kind = 'correction'
+  additivity: additive
+  description: The total amount of corrections applied in the reconciliation.
+- name: Policy Amount
+  aggregation: sum
+  expr: amount_baht
+  filter: kind = 'policy'
+  additivity: additive
+  description: The total amount of adjustments made by Finance.
+- name: Residual Amount
+  aggregation: sum
+  expr: amount_baht
+  filter: kind ='residual'
+  additivity: additive
+  description: The amount left unexplained after all adjustments.
+- name: Scope Amount
+  aggregation: sum
+  expr: amount_baht
+  filter: kind ='scope'
+  additivity: additive
+  description: The total amount of sales the warehouse never covered.
+- name: Total Reconciliation Steps
+  aggregation: count_distinct
+  expr: step_order
+  additivity: additive
+  description: The number of steps in the reconciliation process.

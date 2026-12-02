@@ -8,6 +8,8 @@ info:
   table_name: '{gold_layer}_fact_purchase_order_line'
   system: procurement
   domain: suppliers
+  data_product: supplier_purchase_orders
+  data_product_output: gold_fact_purchase_order_line
 
 model:
   fields:
@@ -155,3 +157,24 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Total ordered units
+  of: Ordered units
+  aggregation: sum
+  expr: requested_units
+  additivity: additive
+  description: The total number of units requested in purchase orders.
+  dimensions:
+  - supplier_sk
+  - store_sk
+  - product_sk
+- name: Total purchase orders
+  of: Purchase order
+  aggregation: count_distinct
+  expr: po_id
+  additivity: non_additive
+  description: The total number of unique purchase orders.
+  dimensions:
+  - supplier_sk
+  - store_sk
+  - product_sk

@@ -83,6 +83,15 @@ metrics:
 - name: Delivered qty
   expression: SUM(delivered_qty)
   additivity: additive
+- name: Delivered quantity by system
+  of: Delivered quantities
+  aggregation: sum
+  expr: delivered_qty
+  filter: system IS NOT NULL
+  additivity: additive
+  description: The total number of delivered quantities per day by system.
+  dimensions:
+  - system
 
 source:
   type: table

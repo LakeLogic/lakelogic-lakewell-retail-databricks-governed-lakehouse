@@ -8,6 +8,8 @@ info:
   table_name: '{gold_layer}_fact_price_list'
   system: masters
   domain: products
+  data_product: gold_product_pricing
+  data_product_output: gold_fact_price_list
 
 model:
   fields:
@@ -99,3 +101,23 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Average Listed Price
+  of: Price
+  aggregation: avg
+  expr: listed_price_baht
+  additivity: non_additive
+  description: The average listed price of all products.
+- name: Number of Products
+  of: Product
+  aggregation: count_distinct
+  expr: sku
+  additivity: non_additive
+  description: The number of unique products listed.
+- name: Number of Products with Unknown SKU
+  of: Product
+  aggregation: count
+  expr: product_sk
+  filter: product_sk = '-1'
+  additivity: additive
+  description: The number of products whose SKU is unknown.

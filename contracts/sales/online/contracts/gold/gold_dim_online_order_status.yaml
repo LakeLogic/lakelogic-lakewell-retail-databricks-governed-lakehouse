@@ -69,3 +69,9 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Order Statuses
+  aggregation: count_distinct
+  expr: status
+  additivity: additive
+  description: Count of distinct order statuses.

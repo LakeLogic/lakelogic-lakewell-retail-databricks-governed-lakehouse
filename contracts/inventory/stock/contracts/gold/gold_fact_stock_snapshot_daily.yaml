@@ -89,3 +89,30 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: On Hand Units Average
+  also_called:
+  - Average On Hand Units
+  - Daily Average On Hand Units
+  of: Stock Snapshot
+  aggregation: avg
+  expr: on_hand_units
+  unit: units
+  additivity: non_additive
+  description: The average number of units on hand in stock on a daily basis.
+  date_column: activity_date
+  dimensions:
+  - activity_date
+- name: On Hand Units Sum
+  also_called:
+  - Total On Hand Units
+  - Daily On Hand Units
+  of: Stock Snapshot
+  aggregation: sum
+  expr: on_hand_units
+  unit: units
+  additivity: additive
+  description: The total number of units on hand in stock on a daily basis.
+  date_column: activity_date
+  dimensions:
+  - activity_date

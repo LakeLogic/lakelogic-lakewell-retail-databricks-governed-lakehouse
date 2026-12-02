@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_dim_supplier'
   system: procurement
   domain: suppliers
+  data_product: supplier_purchase_orders
+  data_product_output: gold_dim_supplier
 
 model:
   fields:
@@ -60,3 +62,19 @@ transformations:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Suppliers by system
+  of: Suppliers
+  aggregation: count_distinct
+  expr: supplier_id
+  filter: system IS NOT NULL
+  additivity: additive
+  description: The total number of unique suppliers by system.
+  dimensions:
+  - system
+- name: Total suppliers
+  of: Suppliers
+  aggregation: count_distinct
+  expr: supplier_id
+  additivity: additive
+  description: The total number of unique suppliers.

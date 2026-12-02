@@ -105,3 +105,71 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+  - id: supplier_purchase_orders
+    name: Supplier Purchase Orders
+    description: Tracks purchase orders from suppliers, including requested units and expected delivery dates.
+    lifecycle: proposed
+    expected_outputs:
+    - id: gold_dim_supplier
+      name: Gold — Dim Supplier
+      kind: table
+      required: true
+    - id: gold_fact_purchase_order_line
+      name: Gold — Fact Purchase Order Line
+      kind: table
+      required: true
+concepts:
+  Procurement Order Line:
+    definition: A record of a specific line item on a purchase order, including supplier,
+      store, and product details.
+    also_called:
+    - Purchase order line
+  Delivery note line:
+    definition: 'grain: one row per delivery note line'
+  Goods Receipt Line:
+    definition: A record of a line item on a goods receipt, including product and
+      quantity received.
+    also_called:
+    - Good receipt line
+  Supplier Directory:
+    definition: A reference dataset of all suppliers, including their ID and name.
+    identifier: supplier_id
+    also_called:
+    - Supplier
+  Po: {}
+relationships:
+- from: Delivery note line
+  verb: corresponds to
+  to: Goods Receipt Line
+  cardinality: unknown
+- from: Procurement Order Line
+  verb: generates
+  to: Delivery note line
+  cardinality: one_to_many
+  x-columns:
+    Delivery note line: po_id
+    Procurement Order Line: activity_date
+- from: Procurement Order Line
+  verb: corresponds to
+  to: Goods Receipt Line
+  cardinality: unknown
+- from: Supplier Directory
+  verb: supplies
+  to: Goods Receipt Line
+  cardinality: one_to_many
+  x-columns:
+    Goods Receipt Line: po_id
+    Supplier Directory: supplier_id
+- from: Supplier Directory
+  verb: supplies
+  to: Procurement Order Line
+  cardinality: one_to_many
+  x-columns:
+    Procurement Order Line: supplier_id
+    Supplier Directory: supplier_id
+- from: Po
+  verb: includes
+  to: Procurement Order Line
+  cardinality: unknown

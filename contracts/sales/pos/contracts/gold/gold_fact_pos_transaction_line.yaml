@@ -104,3 +104,22 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Average Unit Price
+  of: Average Unit Price
+  aggregation: avg
+  expr: avg_unit_price
+  additivity: non_additive
+  description: The average price per unit sold across all transaction lines.
+- name: Total Discount Applied
+  of: Total Discount
+  aggregation: sum
+  expr: total_discount
+  additivity: additive
+  description: The total amount of discount applied across all transaction lines.
+- name: Total Units Sold
+  of: Units Sold
+  aggregation: sum
+  expr: units_sold
+  additivity: additive
+  description: The total number of units sold across all transaction lines.

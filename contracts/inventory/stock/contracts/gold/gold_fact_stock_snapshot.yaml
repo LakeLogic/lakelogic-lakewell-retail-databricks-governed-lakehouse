@@ -129,3 +129,16 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Total On-Hand Units
+  of: On-Hand Units
+  aggregation: sum
+  expr: on_hand_units
+  additivity: additive
+  description: The total number of units currently on hand across all stores and products.
+- name: Average On-Hand Units per Store
+  of: On-Hand Units
+  aggregation: avg
+  expr: on_hand_units
+  additivity: non_additive
+  description: The average number of units on hand per store.

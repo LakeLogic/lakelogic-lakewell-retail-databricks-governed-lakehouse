@@ -7,6 +7,8 @@ info:
   table_name: '{gold_layer}_fact_online_order'
   system: online
   domain: sales
+  data_product: online_order_events
+  data_product_output: gold_fact_online_order
 
 model:
   fields:
@@ -96,3 +98,25 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Orders by Status
+  of: orders
+  aggregation: count
+  expr: status_sk
+  additivity: additive
+  description: The count of orders broken down by status.
+  dimensions:
+  - status_sk
+- name: Total Number of Orders
+  of: orders
+  aggregation: count_distinct
+  expr: order_id
+  additivity: additive
+  description: The total number of distinct orders placed.
+- name: Number of Orders with Unknown Status
+  of: orders
+  aggregation: count_distinct
+  expr: order_id
+  filter: status_sk = '-1'
+  additivity: additive
+  description: The number of orders whose status is unknown.

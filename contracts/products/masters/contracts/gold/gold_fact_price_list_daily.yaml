@@ -89,3 +89,36 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Daily Gold Price Average
+  of: Gold Price
+  aggregation: avg
+  expr: listed_price_baht
+  additivity: non_additive
+  description: The average daily gold price in baht.
+  dimensions:
+  - date_key
+- name: Daily Gold Price Maximum
+  of: Gold Price
+  aggregation: max
+  expr: listed_price_baht
+  additivity: non_additive
+  description: The maximum daily gold price in baht.
+  dimensions:
+  - date_key
+- name: Daily Gold Price Minimum
+  of: Gold Price
+  aggregation: min
+  expr: listed_price_baht
+  additivity: non_additive
+  description: The minimum daily gold price in baht.
+  dimensions:
+  - date_key
+- name: Number of Days with Gold Price Data
+  of: Days
+  aggregation: count_distinct
+  expr: activity_date
+  additivity: additive
+  description: The number of distinct days with gold price data.
+  dimensions:
+  - system

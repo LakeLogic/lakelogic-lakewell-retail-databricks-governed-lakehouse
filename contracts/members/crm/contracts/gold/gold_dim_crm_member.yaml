@@ -121,3 +121,32 @@ transformations:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of active members
+  of: active members
+  aggregation: count_distinct
+  expr: crm_member_id
+  filter: status = 'Active'
+  additivity: additive
+  description: The total number of unique active members.
+- name: Number of lapsed members
+  of: lapsed members
+  aggregation: count_distinct
+  expr: crm_member_id
+  filter: status = 'Lapsed'
+  additivity: additive
+  description: The total number of unique lapsed members.
+- name: Number of members
+  of: members
+  aggregation: count_distinct
+  expr: crm_member_id
+  additivity: additive
+  description: The total number of unique members.
+- name: Number of merged members
+  of: merged members
+  aggregation: count_distinct
+  expr: crm_member_id
+  filter: merged_into IS NOT NULL
+  additivity: additive
+  description: The total number of unique members that have been merged into another
+    record.
