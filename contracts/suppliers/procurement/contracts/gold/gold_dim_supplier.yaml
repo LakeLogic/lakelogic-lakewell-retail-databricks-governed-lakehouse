@@ -60,3 +60,19 @@ transformations:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Suppliers by system
+  of: Suppliers
+  aggregation: count_distinct
+  expr: supplier_id
+  filter: system IS NOT NULL
+  additivity: additive
+  description: The total number of unique suppliers by system.
+  dimensions:
+  - system
+- name: Total suppliers
+  of: Suppliers
+  aggregation: count_distinct
+  expr: supplier_id
+  additivity: additive
+  description: The total number of unique suppliers.

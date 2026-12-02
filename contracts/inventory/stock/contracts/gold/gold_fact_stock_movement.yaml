@@ -129,3 +129,41 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Total Stock Movements
+  of: Stock Movement
+  aggregation: count_distinct
+  expr: movement_id
+  additivity: additive
+  description: The total number of distinct stock movement events recorded.
+- name: Total Units Moved
+  of: Units Moved
+  aggregation: sum
+  expr: net_units_moved
+  additivity: additive
+  description: The total number of units moved across all stock movements.
+- name: Average Units Moved per Movement
+  of: Units Moved
+  aggregation: avg
+  expr: net_units_moved
+  additivity: non_additive
+  description: The average number of units moved per stock movement event.
+- name: Stock Movements by Date
+  of: Stock Movement
+  aggregation: count_distinct
+  expr: movement_date
+  filter: movement_date IS NOT NULL
+  additivity: non_additive
+  description: The number of distinct stock movement events per date.
+  date_column: movement_date
+  dimensions:
+  - movement_date
+- name: Stock Movements by Movement Type
+  of: Stock Movement
+  aggregation: count_distinct
+  expr: movement_type_sk
+  filter: movement_type_sk IS NOT NULL
+  additivity: non_additive
+  description: The number of distinct stock movement events per movement type.
+  dimensions:
+  - movement_type_sk

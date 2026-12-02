@@ -69,3 +69,12 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Movement Type Count
+  also_called:
+  - Movement Type Quantity
+  of: Movement Type
+  aggregation: count_distinct
+  expr: movement_type_sk
+  additivity: non_additive
+  description: The total number of distinct movement types recorded in the system.

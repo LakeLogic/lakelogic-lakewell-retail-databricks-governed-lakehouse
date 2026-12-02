@@ -69,3 +69,31 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of active statuses
+  of: active statuses
+  aggregation: count_distinct
+  expr: status
+  filter: status = 'Active'
+  additivity: additive
+  description: The total number of unique active statuses.
+- name: Number of lapsed statuses
+  of: lapsed statuses
+  aggregation: count_distinct
+  expr: status
+  filter: status = 'Lapsed'
+  additivity: additive
+  description: The total number of unique lapsed statuses.
+- name: Number of merged statuses
+  of: merged statuses
+  aggregation: count_distinct
+  expr: status
+  filter: status = 'Merged'
+  additivity: additive
+  description: The total number of unique merged statuses.
+- name: Number of statuses
+  of: statuses
+  aggregation: count_distinct
+  expr: status
+  additivity: additive
+  description: The total number of unique statuses.

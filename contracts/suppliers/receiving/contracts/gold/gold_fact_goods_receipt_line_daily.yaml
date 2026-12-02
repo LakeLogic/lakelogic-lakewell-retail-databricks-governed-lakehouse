@@ -89,3 +89,38 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Daily Received Quantity
+  also_called:
+  - Total Received Quantity
+  - Daily Receipts
+  of: Received Quantity
+  aggregation: sum
+  expr: total_received_qty
+  unit: units
+  additivity: additive
+  description: The total quantity of goods received each day.
+  date_column: activity_date
+  dimensions:
+  - date_key
+- name: Unique Activity Dates
+  also_called:
+  - Daily Activity Count
+  - Unique Days of Receipts
+  of: Activity Dates
+  aggregation: count_distinct
+  expr: activity_date
+  unit: days
+  additivity: additive
+  description: The count of unique activity dates where goods were received.
+- name: System Source Count
+  also_called:
+  - Source System Count
+  - Unique System Sources
+  of: Source Systems
+  aggregation: count_distinct
+  expr: system
+  unit: systems
+  additivity: non_additive
+  description: The count of unique source systems from which goods receipt data was
+    received.

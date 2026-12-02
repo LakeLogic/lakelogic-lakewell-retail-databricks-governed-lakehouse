@@ -89,3 +89,19 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Requested units by system
+  of: Purchase orders
+  aggregation: sum
+  expr: requested_units
+  filter: system IS NOT NULL
+  additivity: additive
+  description: The total number of requested units per day by system.
+  dimensions:
+  - system
+- name: Total requested units
+  of: Purchase orders
+  aggregation: sum
+  expr: requested_units
+  additivity: additive
+  description: The total number of requested units per day.

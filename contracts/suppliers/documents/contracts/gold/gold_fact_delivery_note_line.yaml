@@ -104,6 +104,14 @@ metrics:
 - name: Delivered qty
   expression: SUM(delivered_qty)
   additivity: additive
+- name: Total delivery note lines
+  of: Delivery note lines
+  aggregation: count_distinct
+  expr: delivery_note_no
+  additivity: non_additive
+  description: The total number of unique delivery note lines.
+  dimensions:
+  - product_sk
 
 source:
   type: table

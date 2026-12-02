@@ -68,3 +68,9 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Payment Methods
+  aggregation: count_distinct
+  expr: tender
+  additivity: additive
+  description: Count of distinct payment methods.

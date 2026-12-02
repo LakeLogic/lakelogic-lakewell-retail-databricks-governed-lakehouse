@@ -107,3 +107,25 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Number of Events by Status
+  of: order events
+  aggregation: count
+  expr: status_sk
+  additivity: additive
+  description: The count of events broken down by status.
+  dimensions:
+  - status_sk
+- name: Number of Unique Order Events
+  of: order events
+  aggregation: count_distinct
+  expr: order_id
+  additivity: non_additive
+  description: The total number of distinct order events recorded.
+- name: Number of Orders with Unknown Status
+  of: orders
+  aggregation: count_distinct
+  expr: order_id
+  filter: status_sk = '-1'
+  additivity: non_additive
+  description: The number of orders whose status is unknown.

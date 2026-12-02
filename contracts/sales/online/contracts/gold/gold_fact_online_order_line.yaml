@@ -111,3 +111,41 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Average Order Line Price
+  of: Price
+  aggregation: avg
+  expr: average_unit_price
+  additivity: non_additive
+  description: The average price of an order line.
+- name: Number of Orders
+  of: Orders
+  aggregation: count_distinct
+  expr: order_id
+  additivity: non_additive
+  description: The total number of distinct orders.
+- name: Number of Products Sold
+  of: Products
+  aggregation: count_distinct
+  expr: product_sk
+  additivity: non_additive
+  description: The total number of distinct products sold.
+- name: Total Discount Applied
+  of: Discount
+  aggregation: sum
+  expr: average_discount
+  additivity: additive
+  description: The total discount amount applied across all order lines.
+- name: Total Units Sold
+  of: Units
+  aggregation: sum
+  expr: units_sold
+  additivity: additive
+  description: The total number of units sold across all order lines.
+- name: Number of Unknown Member Rows
+  of: Unknown Member Rows
+  aggregation: count
+  expr: CASE WHEN product_sk = '-1' THEN 1 ELSE 0 END
+  filter: product_sk = '-1'
+  additivity: additive
+  description: The number of rows where the product_sk fell back to the unknown member.

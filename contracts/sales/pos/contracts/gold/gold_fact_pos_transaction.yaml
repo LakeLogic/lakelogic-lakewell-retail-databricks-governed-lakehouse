@@ -159,3 +159,34 @@ metadata:
 
 compliance:
   sensitivity: Internal
+metrics:
+- name: Total Transactions
+  aggregation: count_distinct
+  expr: txn_id
+  additivity: additive
+  description: The total number of unique transactions.
+  dimensions:
+  - event_date
+  - store_sk
+  - event_type_sk
+  - tender_sk
+- name: Transactions by Staff
+  aggregation: count_distinct
+  expr: txn_id
+  filter: staff_sale = true
+  additivity: additive
+  description: The total number of transactions made by staff.
+  dimensions:
+  - event_date
+  - store_sk
+  - event_type_sk
+  - tender_sk
+- name: Unknown Member Rows
+  aggregation: sum
+  expr: '1'
+  filter: store_sk = '-1' OR event_type_sk = '-1' OR tender_sk = '-1'
+  additivity: additive
+  description: The number of transactions where the store, event type, or tender information
+    is unknown.
+  dimensions:
+  - event_date
