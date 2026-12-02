@@ -148,21 +148,21 @@ trading = [
 ]
 
 stores = [
-    textbox("p1t", (24, 8, 396, 84, 0), ["Stores & Regions",
+    textbox("p1t", (24, 8, 396, 112, 0), ["Stores & Regions",
                                           "ST09 issues new cards the CRM has not registered yet: its members shop, but their sales cannot be tied to them until the card mapping is approved."]),
     *page_filters("p1"),
-    visual("p1mx", "pivotTable", (24, 100, 760, 600, 1),
+    visual("p1mx", "pivotTable", (24, 128, 760, 572, 1),
            {"Rows": [c(S, "region"), c(S, "store_name")],
             "Values": [m(F, "Store Net Sales"), *BUCKETS, m(F, "Member Match Rate"), m(F, "Unresolved Rate")]},
            "Member buckets by region and store (they add back to the store total)",
            renames={f"{F}.Store Net Sales": "Store total", f"{F}.Matched Member Sales": "Matched",
                     f"{F}.No Member ID Captured Sales": "No member ID", f"{F}.Unresolved Member Reference Sales": "Unresolved card",
                     f"{F}.Member Match Rate": "Match rate", f"{F}.Unresolved Rate": "Unresolved rate"}),
-    visual("p1unres", "clusteredBarChart", (800, 100, 456, 290, 2),
+    visual("p1unres", "clusteredBarChart", (800, 128, 456, 276, 2),
            {"Category": [c(S, "store_name")], "Y": [m(F, "Unresolved Member Reference Sales")]},
            "Sales on cards the CRM does not know", order_by=(S, "store_name", 1),
            objects=colors((f"{F}.Unresolved Member Reference Sales", AMBER))),
-    visual("p1fmt", "clusteredColumnChart", (800, 400, 456, 300, 3),
+    visual("p1fmt", "clusteredColumnChart", (800, 414, 456, 286, 3),
            {"Category": [c(S, "format")], "Y": [m(F, "Member Match Rate"), m(F, "Unresolved Rate")]},
            "Match rate and unresolved rate by store format",
            objects=colors((f"{F}.Member Match Rate", TEAL), (f"{F}.Unresolved Rate", AMBER))),
@@ -175,12 +175,12 @@ offer = [
     card("p2c0", F, "Sales On Offer", 24, 100, 300, 1, "Sold on promotion"),
     card("p2c1", F, "Offer Share", 340, 100, 300, 2, "Share of store sales"),
     card("p2c2", F, "Offer Matched Member Sales", 656, 100, 300, 3, "Promoted sales tied to a member"),
-    card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate"),
+    card("p2c3", F, "Offer Member Match Rate", 972, 100, 284, 4, "Promoted sales match rate (empty when nothing was on offer)"),
     visual("p2day", "columnChart", (24, 212, 620, 488, 5), {"Category": [c(D, "full_date")], "Y": [m(F, "Sales On Offer")]},
            "Promoted sales by day", order_by=(D, "full_date", 1), objects=colors((f"{F}.Sales On Offer", TEAL))),
     visual("p2cat", "clusteredBarChart", (660, 212, 596, 488, 6),
            {"Category": [c(F, "category")], "Y": [m(F, "Store Net Sales")]},
-           "Store sales by category (\"Skin Care\" is a planted master-data issue)",
+           "Store sales by category (the offer is on one Skincare product; \"Skin Care\" is a planted master-data issue)",
            objects=colors((f"{F}.Store Net Sales", TEAL))),
 ]
 
@@ -216,7 +216,10 @@ def section(name, display, visuals):
 
 report = {
     "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/1.0.0/schema.json",
-    "config": json.dumps({"version": "5.43", "themeCollection": {"baseTheme": {"name": "CY24SU10"}}}),
+    "config": json.dumps({"version": "5.43", "themeCollection": {"baseTheme": {"name": "CY24SU10"}},
+                          # Selecting a bar FILTERS the other visuals; highlighting faded every column to
+                          # nothing for a category without the offer, so it looked as if nothing reacted.
+                          "settings": {"defaultFilterActionIsDataFilter": True}}),
     "layoutOptimization": 0,
     "sections": [section("page00", "Member Trading", trading), section("page01", "Stores & Regions", stores),
                  section("page02", "Skincare Offer", offer), section("page03", "Finance Reconciliation", recon)],
