@@ -185,3 +185,11 @@ relationships:
   verb: receives
   to: Customer Review
   cardinality: one_to_many
+- from: Store Directory
+  verb: identifies the store for
+  to: Sale Line Item
+  cardinality: unknown
+- from: Store Directory
+  verb: identifies the store for
+  to: Daily
+  cardinality: unknown
