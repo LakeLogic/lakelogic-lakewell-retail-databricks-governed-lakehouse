@@ -138,3 +138,75 @@ concepts:
     identifier: promo_id
     also_called:
     - Promotion
+relationships:
+- from: Product Catalogue
+  verb: is delivered as
+  to: Delivery note line
+  cardinality: one_to_many
+  x-columns:
+    Delivery note line: sku
+    Product Catalogue: sku
+- from: Product Catalogue
+  verb: is received as
+  to: Goods Receipt Line
+  cardinality: one_to_many
+  x-columns:
+    Goods Receipt Line: sku
+    Product Catalogue: sku
+- from: Product Catalogue
+  verb: holds snapshot of
+  to: Inventory Snapshot
+  cardinality: one_to_many
+  x-columns:
+    Inventory Snapshot: stock_code
+    Product Catalogue: stock_code
+- from: Product Catalogue
+  verb: is ordered in
+  to: Procurement Order Line
+  cardinality: one_to_many
+  x-columns:
+    Procurement Order Line: sku
+    Product Catalogue: sku
+- from: Product Pricing
+  verb: has pricing for
+  to: Product Catalogue
+  cardinality: one_to_many
+  x-columns:
+    Product Pricing: sku
+    Product Catalogue: sku
+- from: Product Catalogue
+  verb: includes in sales
+  to: Sale Line Item
+  cardinality: unknown
+- from: Product Catalogue
+  verb: identifies
+  to: Stock Movement
+  cardinality: one_to_many
+  x-columns:
+    Stock Movement: stock_code
+    Product Catalogue: sku
+- from: Product Promotion
+  verb: is applied to
+  to: Sale Line Item
+  cardinality: one_to_many
+- from: Product Catalogue
+  verb: is ordered in
+  to: Order Item
+  cardinality: one_to_many
+  x-columns:
+    Order Item: sku
+    Product Catalogue: sku
+- from: Product Catalogue
+  verb: is promoted
+  to: Product Promotion
+  cardinality: one_to_many
+  x-columns:
+    Product Promotion: sku
+    Product Catalogue: sku
+- from: Product Catalogue
+  verb: receives reviews for
+  to: Customer Review
+  cardinality: one_to_many
+  x-columns:
+    Customer Review: sku
+    Product Catalogue: sku
