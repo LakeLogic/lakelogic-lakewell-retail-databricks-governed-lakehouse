@@ -175,3 +175,22 @@ concepts:
       per rule with its kind (correction, scope or policy) and amount, then the Finance
       total and the residual left unexplained. Thai baht, VAT excluded. Every amount
       is computed from governed tables: nothing is typed in.'
+relationships:
+- from: Point-of-Sale Transaction
+  verb: includes
+  to: Sale Line Item
+  cardinality: one_to_many
+  x-columns:
+    Sale Line Item: txn_id
+    Point-of-Sale Transaction: txn_id
+- from: Online Order
+  verb: contains
+  to: Order Item
+  cardinality: one_to_many
+  x-columns:
+    Order Item: order_id
+    Online Order: order_id
+- from: Online Order
+  verb: generates
+  to: Customer Review
+  cardinality: one_to_many
