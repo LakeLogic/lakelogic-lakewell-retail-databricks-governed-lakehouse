@@ -17,16 +17,19 @@ retention:
   silver: P90D
 
 # Daily product, price and promotion masters. Small and slow-moving, so a sudden change in size is what matters.
+# Demo setting: every freshness window below is the production window plus 7 days
+# (10,080 minutes), so a demo workspace that is not loaded every day still reads healthy.
+# For a live estate, use the ideal value noted on each line.
 slo:
   freshness:
     bronze:
-      max_delay_minutes: 1500
+      max_delay_minutes: 11580  # ideal: 1500 (25 h)
       check_columns: [_lakelogic_processed_at]
     silver:
-      max_delay_minutes: 1560
+      max_delay_minutes: 11640  # ideal: 1560 (26 h)
       check_columns: [_lakelogic_processed_at]
     gold:
-      max_delay_minutes: 1620
+      max_delay_minutes: 11700  # ideal: 1620 (27 h)
       check_columns: [_lakelogic_processed_at]
   row_count:
     bronze:
@@ -65,6 +68,13 @@ slo:
         min_good_ratio: 0.9
 
 ownership:
+  # Named roles: who answers what the data means, and who keeps it correct.
+  business_owner:
+    name: Head of Merchandising
+    accountable_for: [business_semantics, blocking_questions, cost]
+  data_steward:
+    name: Product Data Steward
+    accountable_for: [source_authority, pii_signoff]
   team: merchandising
   contacts:
   - name: Merchandising on-call
@@ -75,6 +85,15 @@ ownership:
   jira_project: ''
 
 compliance:
+  # Why the domain's data exists (standard: Purpose Required).
+  purpose: Product, price and promotion masters, kept because every sales, stock and supplier figure is cut by product, category and offer.
+  # Medium risk, so the DPO reviews it (standard: Medium Risk DPO Recommended).
+  # LakeWell-Retail is fictional: the review below is part of the demo, not a real sign-off.
+  dpo_reviewed: true
+  dpo_review:
+    reviewed_by: LakeWell Data Protection Officer
+    reviewed_on: '2026-12-02'
+    outcome: Approved. Medium risk; personal data is classified, retained to policy and erasable.
   erasure:
     strategy: nullify
   frameworks:
