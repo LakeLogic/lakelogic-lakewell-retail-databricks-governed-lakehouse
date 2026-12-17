@@ -250,3 +250,11 @@ concepts:
     identifier: feedback_id
     also_called:
     - Customer Review
+  Sale fact:
+    definition: The existing warehouse's sales fact, typed and checked but not corrected. Its rules (duplicates
+      loaded twice, staff sales in) are kept on purpose, so the reconciliation can show what each one is worth.
+  Sale reconciliation:
+    definition: The bridge from the existing warehouse net sales to the illustrative Finance definition, one row
+      per rule with its kind and amount, then the Finance total and the residual left unexplained.
+    also_called:
+    - Sales reconciliation

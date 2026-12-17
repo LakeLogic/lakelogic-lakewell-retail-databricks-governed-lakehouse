@@ -108,12 +108,6 @@ metrics:
   expr: listed_price_baht
   additivity: non_additive
   description: The average listed price of all products.
-- name: Number of Products
-  of: Product
-  aggregation: count_distinct
-  expr: sku
-  additivity: non_additive
-  description: The number of unique products listed.
 - name: Number of Products with Unknown SKU
   of: Product
   aggregation: count
