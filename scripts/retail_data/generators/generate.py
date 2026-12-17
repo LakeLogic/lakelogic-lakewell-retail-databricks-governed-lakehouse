@@ -238,6 +238,9 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
     W.csv("masters/promotions.csv", ["promo_id", "sku", "start_date", "end_date", "discount_pct"],
           promo_rows)
     W.csv("masters/suppliers.csv", ["supplier_id", "supplier_name"], [[f"SUP{i + 1:02d}", n] for i, n in enumerate(SUPPLIERS)])
+    # The same files, landed where the procurement and receiving contracts read them.
+    W.csv(landed("landing/suppliers/procurement/supplier", END, "suppliers.csv"), ["supplier_id", "supplier_name"],
+          [[f"SUP{i + 1:02d}", n] for i, n in enumerate(SUPPLIERS)])
     # landing copies for the Products domain's Bronze contracts (same columns)
     W.csv(landed("landing/products/masters/product", END, "products.csv"),
           ["sku", "pos_code", "stock_code", "name_en", "name_th", "brand", "category", "vat_code", "supplier_name"],
@@ -563,6 +566,8 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
             short_po_line = (po_id, info, oq, d)
             break
     W.csv("suppliers/purchase_orders.csv", ["po_id", "supplier_id", "deliver_to_store", "sku", "ordered_qty", "expected_date", "ordered_date"], po_rows)
+    W.csv(landed("landing/suppliers/procurement/purchase_order_line", END, "purchase_orders.csv"),
+          ["po_id", "supplier_id", "deliver_to_store", "sku", "ordered_qty", "expected_date", "ordered_date"], po_rows)
     notes_by_po: dict[str, list] = defaultdict(list)
     for d in days[1:]:
         for po_id, info, oq in deliveries[d]:
@@ -590,6 +595,8 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
 
     # The store books in what arrived; the shortfall shows against the order, not the note.
     W.csv("suppliers/goods_receipts.csv", ["receipt_id", "po_id", "delivery_note_no", "store_code", "sku", "received_qty", "received_date"], receipt_rows)
+    W.csv(landed("landing/suppliers/receiving/goods_receipt_line", END, "goods_receipts.csv"),
+          ["receipt_id", "po_id", "delivery_note_no", "store_code", "sku", "received_qty", "received_date"], receipt_rows)
 
     # ---------------------------------------------------------------- stock movements, balances, snapshots
     ops_from = days[max(0, len(days) - ops_days)]  # stock and supplier files cover the last ops_days
@@ -918,18 +925,36 @@ def tree_hash(out: str) -> str:
     return h.hexdigest()
 
 
+#: gold_dim_date's columns. Its rows come from Core's date generator; the landing file only gives
+#: the contract a source to read (the platform jobs seed it the same way).
+DIM_DATE_COLUMNS = ['date_key', 'full_date', 'year', 'month', 'day', 'day_of_week', 'day_of_year', 'day_name', 'day_abbrev', 'month_name', 'month_abbrev', 'quarter', 'year_quarter', 'year_month', 'iso_year', 'iso_week', 'iso_weekday', 'is_weekend', 'is_business_day', 'is_holiday', 'holiday_name', 'is_month_start', 'is_month_end', 'is_quarter_start', 'is_quarter_end', 'is_year_start', 'is_year_end', 'fiscal_year', 'fiscal_quarter', 'fiscal_month', 'fiscal_year_quarter']
+
+
+def _write_dim_date_seed(out: str) -> None:
+    """The header-only file gold_dim_date loads before its generator fills it."""
+    folder = os.path.join(out, "landing", "reference", "internal", "dim_date_seed")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "dim_date_seed.csv"), "w", encoding="utf-8", newline="") as fh:
+        fh.write(",".join(DIM_DATE_COLUMNS) + "\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scale", choices=list(SCALES), default="small")
     ap.add_argument("--out", default="data")
     ap.add_argument("--seed", type=int, default=20261125)
-    ap.add_argument("--days", type=int, default=None, help="override the scale's number of days (ending 2026-11-25)")
+    ap.add_argument("--days", type=int, default=None, help="override the scale's number of days")
+    ap.add_argument("--end", default=None, help="last day of data: YYYY-MM-DD or today; default 2026-11-25")
     ap.add_argument("--stream-files", choices=["minute", "day"], default="minute",
                     help="till and online events: one file per minute (live) or per day (history backfill)")
     ap.add_argument("--ops-days", type=int, default=OPS_DAYS, help="days of stock and supplier files (default 180)")
     a = ap.parse_args()
+    if a.end:
+        global END
+        END = date.today() if a.end == "today" else date.fromisoformat(a.end)
     os.makedirs(a.out, exist_ok=True)
     m = generate(a.scale, a.out, a.seed, a.days, a.stream_files, a.ops_days)
+    _write_dim_date_seed(a.out)
     print(f"wrote {m['files']} files to {a.out} ({a.scale}, {a.days or SCALES[a.scale]['days']} days); planted issues: {len(m['planted'])}")
 
 
