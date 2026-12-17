@@ -1,0 +1,45 @@
+# A guided tour of this blueprint's demo. Figures in {braces} are read from the workspace when
+# the tour opens; nothing here is a hand-typed number. See the LakeLogic guided tours spec.
+id: sales_figures
+title: Why do two sales figures differ?
+question: trust
+minutes: 4
+experience: quality
+recommended: true
+opening: The warehouse and the stores both report net sales, and the two never agree. Follow {txns} till transactions from the stores to the figure, and see each reason the numbers differ.
+figures:
+  txns: {table: lakewell_retail_dev_sales/gold/gold_fact_pos_transaction}
+  stock_held: {table: lakewell_retail_dev_inventory/quarantine/quarantine_silver_stock_snapshot}
+steps:
+  - id: reconcile
+    screen: query
+    do: "Read the reason column from top to bottom: each row moves the warehouse figure one step."
+    title: From one figure to the other, step by step
+    body: The reconciliation table starts from the warehouse's own net sales and lists every correction, such as a till event loaded twice or online sales the warehouse leaves out, until it reaches the stores' figure.
+    sql: |-
+      SELECT step_order, step, kind, reason, amount_baht
+      FROM sales.gold_fact_sales_reconciliation
+      ORDER BY step_order
+    look: "These rows are made-up demo data. On your own platform the same query runs on your tables, where they live, and LakeLogic never copies them."
+  - id: members
+    screen: dataset_health
+    dataset: gold_fact_pos_transaction
+    do: "Open the row to see the transaction's checks and owner."
+    title: How much of the sales figure is tied to members
+    body: "{txns} till transactions reached the reporting table. A sale without a member card is kept and counted as a non member sale, so the member figure never quietly takes it in."
+  - id: stock
+    screen: dataset_health
+    dataset: silver_stock_snapshot
+    do: "Open the quarantine to see the held snapshots and the rule they failed."
+    title: Stock counts with the wrong date
+    body: "{stock_held} stock snapshots were held back because their snapshot date fails its check. They stay out of the stock figures until the store sends them again."
+  - id: lineage
+    screen: lineage
+    search: gold_fact_sales_reconciliation
+    do: "Click a source box to see the tables it feeds."
+    title: Trace the figure to its sources
+    body: Lineage shows the till, online and warehouse sources behind the reconciliation, and each step between them.
+summary:
+  - The two net sales figures explained step by step
+  - "{txns} till transactions, with non member sales kept apart"
+  - "{stock_held} stock snapshots held back, each with the rule it failed"
