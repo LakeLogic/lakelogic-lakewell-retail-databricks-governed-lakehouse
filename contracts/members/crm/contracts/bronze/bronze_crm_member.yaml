@@ -74,3 +74,7 @@ compliance:
   erasure:
     subject_id_column: crm_member_id
   sensitivity: PII
+
+# Whose personal data a row holds, for erasure requests.
+retention:
+  subject_identifier: crm_member_id

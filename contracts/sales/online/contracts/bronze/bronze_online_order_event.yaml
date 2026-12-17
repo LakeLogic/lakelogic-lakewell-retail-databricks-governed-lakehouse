@@ -22,6 +22,7 @@ model:
     description: The current state of the order at the time of the event, reflecting where it stands in the 
       fulfillment process.
   - name: event_ts
+    description: 'When the order event happened, as recorded by the online shop.'
     type: timestamp
     description: When the order event happened, as recorded by the online shop.
 source:

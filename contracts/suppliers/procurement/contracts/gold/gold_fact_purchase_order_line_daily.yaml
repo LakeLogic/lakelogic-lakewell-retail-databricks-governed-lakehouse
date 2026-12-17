@@ -13,10 +13,12 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
     description: The calendar day the activity happened on; one row per day.
   - name: requested_units
+    description: 'Units ordered on purchase orders raised that day.'
     type: integer
     required: false
     description: Units ordered on purchase orders raised that day.

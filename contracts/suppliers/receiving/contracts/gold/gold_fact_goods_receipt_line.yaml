@@ -13,26 +13,32 @@ info:
 model:
   fields:
   - name: receipt_id
+    description: 'The goods receipt number the store recorded.'
     type: string
     required: true
     description: The goods receipt number the store recorded.
   - name: sku
+    description: 'The product''s stock-keeping unit.'
     type: string
     required: true
     description: The product's stock-keeping unit.
   - name: total_received_qty
+    description: 'Total units the store counted in.'
     type: integer
     required: false
     description: Total units the store counted in.
   - name: po_id
+    description: 'The purchase order the goods were ordered on.'
     type: string
     required: false
     description: The purchase order the goods were ordered on.
   - name: delivery_note_no
+    description: 'The supplier''s delivery note number, as printed on the note.'
     type: string
     required: false
     description: The supplier's delivery note number, as printed on the note.
   - name: received_date
+    description: 'The date the store received the goods.'
     type: date
     required: false
     description: The date the store received the goods.
