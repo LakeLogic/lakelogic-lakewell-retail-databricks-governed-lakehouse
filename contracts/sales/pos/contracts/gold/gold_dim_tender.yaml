@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: till_sales
+  data_product_output: gold_dim_tender
   title: Gold — Dim Tender
   target_layer: gold
   description: 'grain: one row per tender'

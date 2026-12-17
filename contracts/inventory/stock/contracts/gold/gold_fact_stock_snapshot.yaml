@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: stock_levels
+  data_product_output: gold_fact_stock_snapshot
   title: Gold — Fact Stock Snapshot
   target_layer: gold
   description: 'grain: one row per store, product and snapshot date'
@@ -13,42 +15,42 @@ model:
   - name: store_code
     type: string
     required: true
-    description: Unique identifier for the retail location where stock is held. Used
-      to track inventory levels across different stores.
+    description: Unique identifier for the retail location where stock is held. Used to track inventory levels 
+      across different stores.
   - name: stock_code
     type: string
     required: true
-    description: Unique identifier for a product or SKU in the inventory system. Links
-      stock records to product details and pricing information.
+    description: Unique identifier for a product or SKU in the inventory system. Links stock records to product 
+      details and pricing information.
   - name: snapshot_date
     type: date
     required: true
-    description: The date on which the stock levels were recorded. Enables point-in-time
-      inventory reporting and trend analysis.
+    description: The date on which the stock levels were recorded. Enables point-in-time inventory reporting and 
+      trend analysis.
   - name: on_hand_units
     type: integer
     required: false
+    description: Physical stock units recorded for this item and store on the snapshot date.
   - name: store_sk
     type: string
     required: true
     foreign_key:
       contract: gold_dim_store
       column: store_sk
-    description: Surrogate key of gold_dim_store, looked up as of snapshot_date; '-1'
-      when the dimension does not know the row.
+    description: Surrogate key of gold_dim_store, looked up as of snapshot_date; '-1' when the dimension does not 
+      know the row.
   - name: product_sk
     type: string
     required: true
     foreign_key:
       contract: gold_dim_product
       column: product_sk
-    description: Surrogate key of gold_dim_product, looked up as of snapshot_date;
-      '-1' when the dimension does not know the row.
+    description: Surrogate key of gold_dim_product, looked up as of snapshot_date; '-1' when the dimension does not
+      know the row.
   - name: system
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_stock_snapshot
 
 primary_key:
@@ -94,12 +96,12 @@ transformations:
     FROM source r
     LEFT JOIN gold_dim_store d1
       ON  r.store_code = d1.store_code
-      AND r.snapshot_date >= d1.effective_from
-      AND r.snapshot_date < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.snapshot_date AS TIMESTAMP) >= d1.effective_from
+      AND CAST(r.snapshot_date AS TIMESTAMP) < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
     LEFT JOIN gold_dim_product d2
       ON  r.stock_code = d2.stock_code
-      AND r.snapshot_date >= d2.effective_from
-      AND r.snapshot_date < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.snapshot_date AS TIMESTAMP) >= d2.effective_from
+      AND CAST(r.snapshot_date AS TIMESTAMP) < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
 - phase: pre
   derive:
     field: system

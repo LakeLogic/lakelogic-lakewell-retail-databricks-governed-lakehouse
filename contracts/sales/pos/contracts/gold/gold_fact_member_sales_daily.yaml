@@ -3,6 +3,8 @@
 version: 1.0.0
 
 info:
+  data_product: member_sales
+  data_product_output: gold_fact_member_sales_daily
   title: Gold — Fact Member Sales Daily
   target_layer: gold
   description: 'grain: one row per sale date, store, product category, offer flag, member bucket and staff flag. Store
@@ -30,8 +32,8 @@ model:
   - name: category
     type: string
     required: true
-    description: The product category from the product master; "Unknown product" when the till
-      code is not in the master.
+    description: The product category from the product master; "Unknown product" when the till code is not in the 
+      master.
   - name: on_offer
     type: boolean
     required: true
@@ -39,7 +41,8 @@ model:
   - name: promo_id
     type: string
     required: false
-    description: The promotion the line was sold under, when on_offer.
+    description: Highest matching promotion ID in this group, for reference only. Each sale line counts once even 
+      if offers overlap.
   - name: member_bucket
     type: string
     required: true
@@ -47,13 +50,13 @@ model:
   - name: staff_sale
     type: boolean
     required: true
-    description: Whether these are staff purchases. The illustrative Finance definition
-      excludes them; the existing warehouse includes them.
+    description: Whether these are staff purchases. The illustrative Finance definition excludes them; the existing
+      warehouse includes them.
   - name: transactions
     type: long
     required: true
-    description: Distinct till transactions (sales and returns) in the row. A transaction with
-      lines in two categories counts in both, so add amounts across categories, not transactions.
+    description: Distinct till transactions (sales and returns) in the row. A transaction with lines in two 
+      categories counts in both, so add amounts across categories, not transactions.
   - name: members
     type: long
     required: true
@@ -61,8 +64,7 @@ model:
   - name: net_sales_ex_vat
     type: decimal
     required: true
-    description: Net sales in baht, VAT (7%) excluded, rounded per line as Finance does,
-      returns deducted.
+    description: Net sales in baht, VAT (7%) excluded, rounded per line as Finance does, returns deducted.
   - name: store_name
     type: string
     required: true
@@ -90,11 +92,32 @@ quality:
     sql: member_bucket = 'matched_member' OR members = 0
     category: consistency
     description: Only matched sales are attributed to members.
-
+  - name: promo_id_set_when_on_offer
+    sql: (on_offer AND promo_id IS NOT NULL) OR (NOT on_offer AND promo_id IS NULL)
+    category: consistency
+    description: A line on offer names its promotion; a line not on offer names none.
+  dataset_rules:
+  - unique:
+      columns:
+      - sale_date
+      - store_code
+      - category
+      - on_offer
+      - member_bucket
+      - staff_sale
+      name: one_row_per_grain
+      category: uniqueness
+      description: One row per sale date, store, category, offer flag, member bucket and staff flag.
 transformations:
 - phase: pre
   sql: |-
-    WITH daily_sales AS (
+    WITH offers AS (
+      SELECT pr.sku, t.event_date, MAX(pr.promo_id) AS promo_id
+      FROM (SELECT DISTINCT event_date FROM silver_pos_transaction WHERE event_type IN ('sale','return')) t
+      JOIN silver_masters_promotion pr ON t.event_date BETWEEN pr.start_date AND pr.end_date
+      GROUP BY pr.sku, t.event_date
+    ),
+    daily_sales AS (
       SELECT
         t.event_date AS sale_date,
         t.store_code,
@@ -120,8 +143,8 @@ transformations:
         ON t.member_ref = c.card_no
       LEFT JOIN silver_masters_product p
         ON l.pos_code = p.pos_code
-      LEFT JOIN silver_masters_promotion pr
-        ON p.sku = pr.sku AND t.event_date BETWEEN pr.start_date AND pr.end_date
+      LEFT JOIN offers pr
+        ON p.sku = pr.sku AND t.event_date = pr.event_date
       WHERE t.event_type IN ('sale', 'return')
       GROUP BY 1, 2, 3, 4, 6, 7
     ),
@@ -144,7 +167,6 @@ transformations:
     FROM daily_sales daily
     LEFT JOIN current_stores stores
       ON daily.store_code = stores.store_code
-
 links:
 - name: silver_pos_transaction
   type: table

@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: stock_movements
+  data_product_output: gold_dim_movement_type
   title: Gold — Dim Movement Type
   target_layer: gold
   description: 'grain: one row per movement_type'

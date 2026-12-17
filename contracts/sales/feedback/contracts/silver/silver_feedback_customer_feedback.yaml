@@ -45,7 +45,7 @@ model:
   - name: comment
     type: string
     description: The customer's own words. Free text; may be empty.
-    sensitivity: confidential
+    classification: confidential
   - name: contains_personal_data
     type: boolean
     required: true

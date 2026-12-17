@@ -1,14 +1,14 @@
 version: 1.0.0
 
 info:
+  data_product: stores
+  data_product_output: gold_dim_store
   title: Gold — Dim Store (SCD2)
   target_layer: gold
   description: 'grain: One row per store.'
   table_name: '{gold_layer}_dim_store'
   system: masters
   domain: inventory
-  data_product: stock_movements
-  data_product_output: gold_dim_store
 
 model:
   fields:

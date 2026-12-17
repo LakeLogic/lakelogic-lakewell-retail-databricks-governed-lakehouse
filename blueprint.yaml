@@ -1,0 +1,19 @@
+# How LakeLogic keeps this blueprint's demo current.
+#
+# Each night LakeLogic runs the generator for a window ending today, then runs every contract in
+# contracts/ on its local engine (polars) against what the generator landed, and records the
+# results in the demo organisation. Nothing runs on a data platform.
+#
+# Run the same thing on your laptop:
+#   cd scripts/retail_data && python -m generators.generate --scale small --out ../../data --end today
+refresh:
+  generator:
+    workdir: scripts/retail_data
+    module: generators.generate
+    args: [--scale, small, --out, "{out}", --end, "{end}", --stream-files, day]
+  landing: landing
+  contracts: contracts
+  environment: dev
+  history:
+    days: 42
+    every: 3

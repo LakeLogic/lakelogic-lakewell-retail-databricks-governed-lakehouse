@@ -12,16 +12,20 @@ model:
   fields:
   - name: store_code
     type: string
-    description: Unique identifier for the retail location where stock is held. Used to track inventory levels across different stores.
+    description: Unique identifier for the retail location where stock is held. Used to track inventory levels 
+      across different stores.
   - name: stock_code
     type: string
-    description: Unique identifier for a product or SKU in the inventory system. Links stock records to product details and pricing information.
+    description: Unique identifier for a product or SKU in the inventory system. Links stock records to product 
+      details and pricing information.
   - name: snapshot_date
     type: string
-    description: The date on which the stock levels were recorded. Enables point-in-time inventory reporting and trend analysis.
+    description: The date on which the stock levels were recorded. Enables point-in-time inventory reporting and 
+      trend analysis.
   - name: on_hand
+    description: 'Units in the store (shelf and stockroom) when the snapshot was taken.'
     type: integer
-
+    description: Units in the store (shelf and stockroom) when the snapshot was taken.
 source:
   type: landing
   path: '{landing_root}/stock_snapshot'

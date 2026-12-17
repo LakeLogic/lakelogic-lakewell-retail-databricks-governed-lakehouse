@@ -1,13 +1,14 @@
 version: 1.0.0
 
 info:
+  data_product: promotions
+  data_product_output: gold_dim_promotion
   title: Gold — Dim Promotion
   target_layer: gold
-  description: 'grain: one row per promotional campaign'
+  description: 'grain: one row per promotion and product: a promotion covers one product or a whole category'
   table_name: '{gold_layer}_dim_promotion'
   system: masters
   domain: products
-
 model:
   fields:
   - name: promotion_sk
@@ -49,7 +50,7 @@ dataset: gold_dim_promotion
 
 primary_key:
 - promo_id
-
+- sku
 materialization:
   scd1:
     surrogate_key: promotion_sk
@@ -66,6 +67,13 @@ source:
 
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
+
+quality:
+  row_rules:
+  - name: sku_not_null
+    sql: sku IS NOT NULL
+    category: completeness
+    description: Every promotion row names its product; sku is part of the key.
 
 transformations:
 - phase: pre
@@ -86,5 +94,5 @@ metrics:
   of: Promotion
   aggregation: count_distinct
   expr: promo_id
-  additivity: additive
+  additivity: non_additive
   description: The number of unique promotions.

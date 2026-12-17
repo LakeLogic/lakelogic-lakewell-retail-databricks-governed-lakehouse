@@ -238,3 +238,47 @@ resources:
             telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
             telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
+      - task_key: ddl_sales_feedback
+        depends_on:
+        - task_key: provision
+        notebook_task:
+          notebook_path: ../../notebooks/nb_pipeline_driver.py
+          base_parameters:
+            lakelogic_version: ${var.lakelogic_version}
+            lakelogic_wheel: ${var.lakelogic_wheel}
+            lakelogic_extras: ${var.lakelogic_extras}
+            catalog: ${var.catalog}
+            contracts_root: ${workspace.file_path}/contracts
+            environment: ${bundle.target}
+            domain: sales
+            system: feedback
+            storage_mode: catalog
+            target_layers: bronze, silver
+            ddl_only: 'true'
+            telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
+            telemetry_key: '{{job.parameters.telemetry_key}}'
+            telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
+            telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
+            telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
+      - task_key: ddl_sales_warehouse
+        depends_on:
+        - task_key: provision
+        notebook_task:
+          notebook_path: ../../notebooks/nb_pipeline_driver.py
+          base_parameters:
+            lakelogic_version: ${var.lakelogic_version}
+            lakelogic_wheel: ${var.lakelogic_wheel}
+            lakelogic_extras: ${var.lakelogic_extras}
+            catalog: ${var.catalog}
+            contracts_root: ${workspace.file_path}/contracts
+            environment: ${bundle.target}
+            domain: sales
+            system: warehouse
+            storage_mode: catalog
+            target_layers: bronze, silver
+            ddl_only: 'true'
+            telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
+            telemetry_key: '{{job.parameters.telemetry_key}}'
+            telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
+            telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
+            telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'

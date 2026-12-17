@@ -3,6 +3,8 @@
 version: 1.0.0
 
 info:
+  data_product: member_cards
+  data_product_output: gold_dim_member_card
   title: Gold — Dim Member Card
   target_layer: gold
   description: 'grain: one row per loyalty card, with the matched member it belongs to.

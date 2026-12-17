@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: supplier_deliveries
+  data_product_output: gold_fact_delivery_note_line_daily
   title: Gold — Fact Delivery Note Line Daily
   target_layer: gold
   description: 'grain: one row per day'
@@ -11,12 +13,14 @@ info:
 model:
   fields:
   - name: activity_date
+    description: 'The calendar day the activity happened on; one row per day.'
     type: date
     required: true
+    description: The calendar day the activity happened on; one row per day.
   - name: delivered_qty
     type: integer
     required: false
-    description: 'Measure candidate: sum of ''delivered_qty'' (needs confirmation).'
+    description: Total units shown on delivery notes for the day.
   - name: date_key
     type: integer
     required: false
@@ -28,7 +32,6 @@ model:
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_delivery_note_line_daily
 
 primary_key:
@@ -92,7 +95,6 @@ metrics:
   description: The total number of delivered quantities per day by system.
   dimensions:
   - system
-
 source:
   type: table
   path: table:{silver_root}.{silver_layer}_documents_delivery_note_line

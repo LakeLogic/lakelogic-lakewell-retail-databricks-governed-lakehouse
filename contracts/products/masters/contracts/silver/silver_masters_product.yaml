@@ -73,13 +73,15 @@ quality:
     description: sku is always present (never null).
 
 transformations:
+- derive:
+    field: category
+    sql: CASE WHEN category = 'Skin Care' THEN 'Skincare' ELSE category END
 - deduplicate:
     by:
     - sku
     sort_by:
     - _lakelogic_processed_at
     order: desc
-
 dataset: silver_masters_product
 
 source:

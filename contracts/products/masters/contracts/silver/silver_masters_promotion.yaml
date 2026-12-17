@@ -42,7 +42,7 @@ model:
 
 primary_key:
 - promo_id
-
+- sku
 quality:
   row_rules:
   - name: promo_id_not_null
@@ -58,10 +58,10 @@ transformations:
 - deduplicate:
     by:
     - promo_id
+    - sku
     sort_by:
     - start_date
     order: desc
-
 materialization:
   partition_by:
   - start_date

@@ -37,7 +37,7 @@ model:
   - name: comment
     type: string
     description: The customer's own words. Free text.
-    sensitivity: confidential
+    classification: confidential
 
 source:
   type: landing

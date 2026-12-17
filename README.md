@@ -1,81 +1,183 @@
-# LakeWell-Retail: A governed retail lakehouse on Databricks
+# LakeWell: a governed retail lakehouse
 
-**Build a retail lakehouse where sales, stock and supplier figures can be explained.**
+**How much of the sales figure can be tied to members, and why do two net sales figures differ?**
 
-A runnable reference project for reporting, analytics and AI, powered by LakeLogic and executable data contracts.
+LakeWell is a fictional health and beauty retailer with stores, an online shop, a membership programme and an existing warehouse. Amounts are in Thai baht, VAT excluded.
 
-Every new source adds engineering work. When teams build ingestion, transformation and quality checks differently, maintenance grows, definitions drift, and finance ends up with two net-sales figures and no way to say which is right.
+Every table has an executable data contract holding its schema, owner, personal data flags, quality rules and service levels. The same file tells an AI agent what the data means and tells the pipeline how to run it. A row that breaks a rule is quarantined with the rule it broke.
 
-**LakeLogic Core standardises ingestion, transformation, validation and materialisation through executable data contracts.** Schemas, ownership, quality rules and de-duplication sit alongside processing definitions, so every source follows the same pattern.
+LakeWell is fictional and all data is synthetic. Margin and repeat purchase are out of scope. No real company or person appears here.
 
-LakeWell-Retail is a fictional health and beauty retailer with stores, an online shop, a membership programme and an existing warehouse. It spans six domains and Bronze, Silver and Gold layers, processing CSV, JSON and Parquet through batch pipelines, with Unity Catalog for governance, Delta Lake for storage and Databricks Workflows for orchestration. All data is synthetic.
+|  |  |
+| --- | --- |
+| Domains | 7: Sales, Members, Products, Inventory, Suppliers, Reference, Shared |
+| Systems | 13, each with a `_system.yaml` registry |
+| Contracts | 78: 20 Bronze, 21 Silver, 37 Gold |
+| Data products | 17, each owned by one domain |
+| Sources | CSV, JSON and Parquet files, and PDF delivery notes |
+| Platform | None needed: the contracts are the blueprint. Optional examples run it on Databricks or Microsoft Fabric |
+| Optional delivery | [`platform/databricks`](platform/databricks): an Asset Bundle, one job per system. [`platform/fabric`](platform/fabric): data pipelines and shared notebooks |
+| Runtime | [LakeLogic Core](https://github.com/LakeLogic/LakeLogic) 2.12.0 or later, spec in [Open Lakehouse Contract](https://github.com/LakeLogic/open-lakehouse-contract) |
 
-**New here?** Start with [the business case](docs/business-case.md): who owns what, the business ontology, and two ten-minute stories, "How much of the sales figure can be tied to members?" and "Why do the sales figures differ?".
+## The business it describes
 
-Domains: Sales, Members, Products, Inventory, Suppliers and Reference, one Unity Catalog catalog each. [The full blueprint](docs/blueprint.md) covers the sources, planted issues and the cross-domain products still to build.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lakewell_ontology_dark.svg">
+  <img alt="LakeWell business ontology: 19 concepts; Product, Purchase order line, Till transaction, Online order and Store have the most links" src="docs/images/lakewell_ontology_light.svg" width="760">
+</picture>
+
+*The main business concepts, the key that joins them and the domain that owns each one. Circle size is how many Silver contracts carry the key. The [business case](docs/business-case.md) defines each one.*
+
+## What gets deployed
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lakewell_architecture_dark.png">
+  <img alt="LakeWell architecture: contracts and test data drive LakeLogic Core, which builds one Unity Catalog catalog per domain, with quarantine and run history, on Databricks" src="docs/images/lakewell_architecture_light.png">
+</picture>
+
+## Data products
+
+| Product | Domain | What it answers | Tables |
+| --- | --- | --- | --- |
+| Member Sales | Sales | Store sales each day, split into matched members, sales with no card and cards the CRM does not know. | `gold_fact_member_sales_daily` |
+| Sales Reconciliation | Sales | The steps from the existing warehouse's net sales to the illustrative Finance figure, one rule at a time. | `gold_fact_sales_reconciliation` |
+| Till Sales | Sales | Every store sale and return, line by line, with how it was paid. | `gold_fact_pos_transaction`, `gold_fact_pos_transaction_line`, `gold_dim_event_type`, `gold_dim_tender`, `gold_pos_dim_pos_code` |
+| Online Orders | Sales | Online orders, what was in them and each change of status. | `gold_fact_online_order`, `gold_fact_online_order_event`, `gold_fact_online_order_line`, `gold_dim_online_order_status`, `gold_dim_online_order_event_status` |
+| Customer Feedback | Sales | Ratings by day, channel, store and category, without the comment text. | `gold_fact_feedback_daily` |
+| Members and Cards | Members | Each CRM record with its consent, and the member every loyalty card belongs to. | `gold_dim_member_card`, `gold_dim_crm_member`, `gold_dim_crm_member_status` |
+| Product Pricing | Products | The product list with history, and the price of each product from each date. | `gold_dim_product`, `gold_fact_price_list`, `gold_fact_price_list_daily` |
+| Promotions | Products | Which product was on offer, when, and by how much. | `gold_dim_promotion` |
+| Stores | Inventory | The store list with region, format and history. | `gold_dim_store` |
+| Stock Levels | Inventory | Units on hand in each store, for each product, each day. | `gold_fact_stock_snapshot`, `gold_fact_stock_snapshot_daily` |
+| Stock Movements | Inventory | What moved stock in or out of a store, and how many units. | `gold_fact_stock_movement`, `gold_fact_stock_movement_daily`, `gold_dim_movement_type` |
+| Supplier Purchase Orders | Suppliers | What was ordered from each supplier, for which store, and when it is due. | `gold_dim_supplier`, `gold_fact_purchase_order_line`, `gold_fact_purchase_order_line_daily` |
+| Supplier Deliveries | Suppliers | What the delivery note says arrived, and what the store counted in. | `gold_fact_delivery_note_line`, `gold_fact_delivery_note_line_daily`, `gold_fact_goods_receipt_line`, `gold_fact_goods_receipt_line_daily` |
+| Shared Calendar | Reference | One calendar that every domain joins to. | `gold_dim_date` |
+| Store Trading | Shared | Each store's day in one row, with sales, products out of stock and customer ratings. | `gold_mart_store_trading_daily` |
+| Stock Cover | Shared | How many days each product's stock will last at the rate it is selling. | `gold_mart_stock_cover` |
+| Member 360 | Shared | One row per member who agreed to profiling, with store and online spend and feedback. | `gold_dim_member_360` |
 
 ## What you can learn
 
 | Your focus | What to inspect |
 | --- | --- |
-| Finance | Two net-sales definitions side by side, and the rules that separate them |
-| Architecture | Domain boundaries, shared keys and the gaps between domains |
-| Engineering | Contract-driven ingestion, de-duplication, quarantine and orchestration |
-| Governance | Ownership per domain, quality rules and member consent fields |
-| Platform delivery | One Asset Bundle for every system, with environment configuration |
+| CRM | [`gold_fact_member_sales_daily`](contracts/sales/pos/contracts/gold/gold_fact_member_sales_daily.yaml): matched, no card and unknown card always add back to total store sales |
+| Finance | [`gold_fact_sales_reconciliation`](contracts/sales/warehouse/contracts/gold/gold_fact_sales_reconciliation.yaml): two net sales figures and the rule behind each step between them |
+| Store operations | [`gold_mart_store_trading_daily`](contracts/shared/shared/contracts/gold/gold_mart_store_trading_daily.yaml): sales, stock and ratings for each store on one row |
+| Supply chain | [`gold_mart_stock_cover`](contracts/shared/shared/contracts/gold/gold_mart_stock_cover.yaml): days of stock left, empty when nothing sold instead of a false zero |
+| Governance | [`silver_crm_member_match`](contracts/members/crm/contracts/silver/silver_crm_member_match.yaml): the matching rule written down. No name, email or phone reaches Gold |
 
-## Use this blueprint on a client project
+## How AI agents work from it
 
-Start with one source and one business-facing data product. Reuse the contract structure, processing patterns and deployment workflows, then agree the definitions, quality rules and service levels with the client's team, and map them to the warehouse they already run.
+Agents and engineers read and change the same files.
 
-This repository is [Apache 2.0 licensed](LICENSE); retain the required notices when reusing it.
+| What an agent needs | Where it is declared |
+| --- | --- |
+| What a field means | `description` on the field, in the contract |
+| Who owns it | `ownership` in `_domain.yaml` |
+| What is sensitive | `pii: true` on the field |
+| How fresh and complete it should be | `slo` in `_domain.yaml` |
+| What it depends on | `depends_on` in the system registry, `links` in the contract |
+| Business concepts and how they relate | `concepts` and `relationships` in `_domain.yaml` |
+| Agreed metrics | `metrics` in the contract |
+| What went wrong | Quarantine rows and the run log |
 
-## Run the example
+A relationship, with the join columns written down:
 
-Use isolated demo catalogs. Before you start, you need:
+```yaml
+# contracts/sales/_domain.yaml
+relationships:
+- from: Till transaction
+  verb: includes
+  to: Till line
+  cardinality: one_to_many
+  x-columns:
+    Till transaction: txn_id
+    Till line: txn_id
+```
 
-- A Databricks workspace with Unity Catalog and serverless compute.
-- An authenticated Databricks CLI for the intended workspace.
-- Permission to create the `lakewell_retail_dev_*` catalogs, schemas and Volumes, or an administrator to prepare them.
-- A budget for cloud usage.
+An agreed metric, defined once:
 
-**Before deploying:** review [bundle variables and the dev target](platform/databricks/databricks.yml). Synthetic inputs need no live source-system credentials.
+```yaml
+# contracts/inventory/stock/contracts/gold/gold_dim_movement_type.yaml
+metrics:
+- name: Movement Type Count
+  also_called:
+  - Movement Type Quantity
+  of: Movement Type
+  aggregation: count_distinct
+  expr: movement_type_sk
+  additivity: non_additive
+  description: The total number of distinct movement types recorded in the system.
+```
+
+## Planted problems
+
+The data generator plants these on purpose. The last column says what the contracts do with each one today.
+
+| Problem | What happens |
+| --- | --- |
+| A till transaction arrives twice | Counted once in Silver |
+| One person has two CRM records | Counted as one member |
+| A member shows a replaced card | The sale still reaches the member |
+| One store's new cards are missing from the CRM export | Sales kept and shown as unresolved until a mapping is approved |
+| A till sale shows a card nobody knows | Sale kept, card flagged |
+| A return arrives the next day | Deducted on the day of the return |
+| An online order is cancelled after being counted as pending | Counted only once completed |
+| A delivery is short of what was ordered | Both quantities kept. No Gold comparison yet |
+| One store's stock file is late | Not marked yet |
+| A stock file has two different counts for one product | Latest row kept. Not held for review yet |
+
+## Sample report
+
+[`platform/reports/`](platform/reports/) holds a Power BI semantic model and a four-page report on the Gold tables.
+
+| Page | What it answers |
+| --- | --- |
+| Member Trading | Store sales by day, split by member bucket |
+| Stores & Regions | The same split for each store, which add back to the total |
+| Skincare Offer | What one offer sold, and how much of it can be tied to members |
+| Finance Reconciliation | Each step from the warehouse figure to the Finance figure |
+
+To change the report, edit `make_report.py` and run it again. Publish with `deploy_to_fabric.py`.
+
+## Run it
+
+The contracts need no platform: LakeLogic reads, checks and explains them as they are. To build the tables, use one of the optional examples below. The Databricks one is the one that has been run end to end; the Fabric one has not.
+
+### On Databricks
+
+You need a signed-in Databricks CLI, Unity Catalog, and permission to create catalogs. Storage is the metastore's own unless you set `catalog_storage_root` in [`databricks.yml`](platform/databricks/databricks.yml).
 
 ```bash
 cd platform/databricks
 ./deploy.sh dev
 ```
 
-Windows PowerShell:
+On Windows PowerShell, use `.\deploy.ps1 -Target dev`.
 
-```powershell
-Set-Location platform/databricks
-.\deploy.ps1 -Target dev
-```
+Then run **`pl_data_00_mesh_orchestrator`** in Databricks Workflows. It creates the catalogs, seeds each system's landing folder with sample rows made from its Bronze contract, then runs every system in dependency order.
 
-Then run **`pl_data_00_mesh_orchestrator`** in Databricks Workflows. It seeds each system's landing folder with sample rows generated from its Bronze contract, then runs every system's Bronze, Silver and Gold in dependency order.
+Running it uses paid compute. No live source credentials are needed.
 
-**Check parameters before running or rerunning:** demo pipelines can reset selected layers. Do not run reset-oriented jobs against production tables.
+### Realistic data
 
-[Run on Databricks: full steps](docs/run-on-databricks.md)
-
-### Generate the richer retail data
-
-The contract seed gives every table a few days of plain sample rows. For the planted issues and expected figures in the business case, use the retail generator:
+The orchestrator's seed makes plain sample rows. The retail generator adds the planted problems and the expected figures:
 
 ```bash
 cd scripts/retail_data
-python -m generators.generate --scale small --out ../../data     # 12 stores, 300 products, 4,000 members, 14 days
+python -m generators.generate --scale small --out ../../data
 python -m pytest tests -q
 ```
 
-The same seed reproduces the inputs. `data/manifest.json` lists each planted issue, its keys, the expected net sales under both definitions, the reconciliation bridge and the member buckets before and after the replay.
+The same seed makes the same files. `data/manifest.json` lists each planted problem and the figures to expect. Copy each
+`data/landing/<domain>/<system>/<table>/` folder into `/Volumes/lakewell_retail_dev_<domain>/files/landing/<system>/<table>/`,
+then run the orchestrator with seeding off.
 
-To run it on Databricks, copy each `data/landing/<domain>/<system>/<table>/` (with its `y_YYYY/m_MM/d_DD/h_HH/` date folders, the layout every Bronze contract reads) into `/Volumes/lakewell_retail_dev_<domain>/files/landing/<system>/<table>/`, then run, in order: `pl_data_members_crm` and `pl_data_products_masters`, then `pl_data_sales_online` and `pl_data_sales_pos`, then `pl_data_sales_warehouse`.
+### See a fix arrive
 
-### Run the exception replay live
-
-Start from the state above: ST09 shows 39.8% of its sales matched to members and 15.1% unresolved. Then land the approved card mapping and rebuild the two products that read it:
+Store ST09 issued cards that never reached the CRM, so its members look as if they shop less. Land the approved mapping and
+rebuild the two products that read it:
 
 ```bash
 databricks fs cp data/replay/members/crm/crm_card_mapping/y_2026/m_11/d_25/h_09/approved_2026-11-25.csv \
@@ -85,31 +187,37 @@ databricks bundle run members_crm -t dev
 databricks bundle run sales_pos -t dev --params run_bronze=false,run_silver=false,reset_layers=gold
 ```
 
-ST09 rises to 54.9% matched; unresolved store sales fall from ฿124,675.70 to ฿865.42 (the one card nobody approved); store net sales stay ฿10,003,162.64. To reset, move the mapping file out of the landing folder and run both jobs again with `reset_layers=bronze,silver,gold` for CRM.
+ST09 rises from 39.8% to 54.9% matched, and unresolved sales fall from ฿124,675.70 to ฿865.42. Store net sales stay at
+฿10,003,162.64. The [business case](docs/business-case.md) tells the story around it.
 
-## Evidence and limitations
+### Check it without a platform
 
-- **What has run on the generator's data:** Membership CRM (members, loyalty cards, approved card mappings, member matching), Store POS, Online shop, Product master and the existing warehouse's sales extract, end to end on Databricks. The member-sales product and the warehouse-to-Finance reconciliation match the generator's expected figures to the satang, including the skincare offer and the state before and after the approved card mapping ([the member story](docs/business-case.md#how-much-of-the-sales-figure-can-be-tied-to-members)).
-- **What has run on contract-seeded sample data only:** the other systems (two days of plain rows). 9 of 10 completed; supplier delivery notes did not. Contract descriptions came through as Unity Catalog comments, using a LakeLogic Core build not yet released.
-- **What has not:** stock and supplier figures from the generator, online orders linked to members, margin and repeat purchase, and freshness targets ([not built yet](docs/business-case.md#not-built-yet)).
-- Configured row failures enter quarantine; dataset gates and execution errors can stop a run.
-- Synthetic tests do not establish production performance, security or financial correctness. Review permissions, service levels, recovery and costs before production use.
+```bash
+python platform/scripts/validate_release.py
+```
 
-## Repository layout
+## Verify a run
 
-| Folder | What it holds |
+A finished job is not proof. Check accepted and rejected rows in each domain's `quarantine` tables, run status and quality results in the `lakelogic` tables, and freshness and row counts from the service level job.
+
+## Limits
+
+- On the generator's data, the CRM, till, online, product and warehouse systems have run from start to finish on Databricks, and member sales and the reconciliation matched the expected figures exactly.
+- Stock and supplier systems have run on plain sample rows only. Supplier delivery notes did not complete in that run.
+- The Shared products (store trading, stock cover, member 360) have not run on Databricks yet.
+- Online orders carry no member key. Member 360 links them by matching on email.
+- Synthetic tests do not prove production performance, security or financial correctness.
+- Separate catalogs and declared owners do not create team permissions. Set those yourself.
+- The retention and erasure jobs do not make you compliant with any law.
+- Do not run reset pipelines against production tables.
+
+## Documentation
+
+| Read | For |
 | --- | --- |
-| `contracts/` | 72 contracts, by domain and system: 62 exported from Lakehouse Studio, 10 written by hand for loyalty cards, member matching, member sales, the warehouse extract and the reconciliation |
-| `platform/databricks/` | The Asset Bundle: jobs, notebooks and deploy scripts |
-| `platform/reports/` | The Power BI semantic model (`sm_lakewell_retail_member_sales.SemanticModel`, DirectQuery to the Databricks Gold tables) and report (`rpt_lakewell_retail_member_trading.Report`), in Fabric's git format, with `deploy_to_fabric.py` |
-| `scripts/synthetic/` | Contract-driven sample data for each Bronze table |
-| `scripts/retail_data/` | The retail generator with planted issues and expected figures, and its tests |
-| `docs/` | Business case, blueprint, run guide and the source systems' DDL (`docs/source-ddl/`) |
+| [Business case](docs/business-case.md) | The problem, who owns what, the concepts and a story you can present |
+| [Architecture reference](docs/architecture-reference.md) | Layout, run order, naming and adding a source system |
+| [Data product walkthrough](docs/data-product-walkthrough.md) | One product from source to SQL |
+| [Blueprint design](docs/blueprint.md) | The design this repository was built from |
 
-## Explore further
-
-[Contract specification](https://github.com/LakeLogic/open-lakehouse-contract) | [LakeLogic Core runtime](https://github.com/LakeLogic/LakeLogic) | [RideFlow, the same pattern for ride-hailing](https://github.com/LakeLogic/lakelogic-rideflow-databricks-governed-lakehouse)
-
-Generation identifiers below record the original Studio export; later edits are not attested by the hash.
-
-<sub>Generated by LakeLogic Lakehouse Studio · revision chv1:76c639ba4fa0c47f0dc3d38d0d252a5a83e25bf1be192620b7643c79314e0c92 · governance seal sha256:458686e33348a10e5598603e32d6ad48cd45da5c4c2d47e9311219748d9d0ebd · source snap-9023f849ea0e438c</sub>
+This repository is [Apache 2.0 licensed](LICENSE); retain the required notices when reusing it.

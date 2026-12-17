@@ -11,7 +11,8 @@ model:
   fields:
   - name: crm_member_id
     type: string
-    description: Unique identifier assigned to each member in the CRM system, used to track and reference member records across the platform.
+    description: Unique identifier assigned to each member in the CRM system, used to track and reference member 
+      records across the platform.
   - name: full_name
     type: string
     pii: true
@@ -29,26 +30,30 @@ model:
     description: Personal data (phone), not masked.
   - name: status
     type: string
-    description: Current membership status (Active, Lapsed or Merged), reflecting the member's standing in the CRM at the time of extraction.
+    description: Current membership status (Active, Lapsed or Merged), reflecting the member's standing in the CRM 
+      at the time of extraction.
   - name: joined_date
     type: date
-    description: The date the member first registered or was created in the CRM, marking the start of their membership relationship.
+    description: The date the member first registered or was created in the CRM, marking the start of their 
+      membership relationship.
   - name: consent_marketing
     type: string
-    description: Records whether the member has given consent to receive marketing communications, as captured in the CRM at source.
+    description: Records whether the member has given consent to receive marketing communications, as captured in 
+      the CRM at source.
   - name: consent_profiling
     type: string
-    description: Records whether the member has consented to having their data used for profiling or personalisation purposes.
+    description: Records whether the member has consented to having their data used for profiling or 
+      personalisation purposes.
   - name: consent_sharing
     type: string
-    description: Records whether the member has consented to their data being shared with third parties or partner organisations.
+    description: Records whether the member has consented to their data being shared with third parties or partner 
+      organisations.
   - name: merged_into
     type: string
-    # The surviving member record: another row of this table.
     foreign_key:
       contract: bronze_crm_member
       column: crm_member_id
-
+    description: Identifier of the surviving member record after a duplicate merge. Empty for an unmerged record.
 source:
   type: landing
   path: '{landing_root}/crm_member'
@@ -66,4 +71,10 @@ primary_key:
 dataset: bronze_crm_member
 
 compliance:
+  erasure:
+    subject_id_column: crm_member_id
   sensitivity: PII
+
+# Whose personal data a row holds, for erasure requests.
+retention:
+  subject_identifier: crm_member_id

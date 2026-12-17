@@ -11,20 +11,33 @@ info:
 model:
   fields:
   - name: receipt_id
+    description: 'The goods receipt number the store recorded.'
     type: string
+    description: The goods receipt number the store recorded.
   - name: po_id
+    description: 'The purchase order the goods were ordered on.'
     type: string
+    description: The purchase order the goods were ordered on.
   - name: delivery_note_no
+    description: 'The supplier''s delivery note number, as printed on the note.'
     type: string
+    description: The supplier's delivery note number, as printed on the note.
   - name: store_code
+    description: 'The store that received the goods.'
     type: string
+    description: The store that received the goods.
   - name: sku
+    description: 'The product''s stock-keeping unit.'
     type: string
+    description: The product's stock-keeping unit.
   - name: received_qty
+    description: 'Units the store counted in.'
     type: integer
+    description: Units the store counted in.
   - name: received_date
+    description: 'The date the store received the goods.'
     type: date
-
+    description: The date the store received the goods.
 source:
   type: landing
   path: '{landing_root}/goods_receipt_line'

@@ -12,25 +12,31 @@ model:
   fields:
   - name: po_id
     type: string
-    description: Unique identifier for the purchase order, used to track and reference the full order across procurement and finance systems.
+    description: Unique identifier for the purchase order, used to track and reference the full order across 
+      procurement and finance systems.
   - name: supplier_id
     type: string
-    description: Identifies the supplier fulfilling this order line, linking back to the supplier master for contact and performance details.
+    description: Identifies the supplier fulfilling this order line, linking back to the supplier master for 
+      contact and performance details.
   - name: deliver_to_store
     type: string
-    description: The store or location designated to receive this shipment, used for routing and inventory planning.
+    description: The store or location designated to receive this shipment, used for routing and inventory 
+      planning.
   - name: sku
     type: string
-    description: The specific product being ordered, identified by its stock-keeping unit code for inventory and catalogue matching.
+    description: The specific product being ordered, identified by its stock-keeping unit code for inventory and 
+      catalogue matching.
   - name: ordered_qty
     type: integer
-    description: The number of units requested from the supplier on this order line, used for demand planning and receipt reconciliation.
+    description: The number of units requested from the supplier on this order line, used for demand planning and 
+      receipt reconciliation.
   - name: expected_date
     type: date
-    description: The agreed date by which the supplier should deliver this order line, used to monitor on-time delivery performance.
+    description: The agreed date by which the supplier should deliver this order line, used to monitor on-time 
+      delivery performance.
   - name: ordered_date
     type: date
-
+    description: Date the purchase order was placed with the supplier.
 source:
   type: landing
   path: '{landing_root}/purchase_order_line'

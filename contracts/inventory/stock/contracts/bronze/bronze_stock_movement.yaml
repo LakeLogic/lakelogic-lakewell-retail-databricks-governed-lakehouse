@@ -12,7 +12,8 @@ model:
   fields:
   - name: movement_id
     type: string
-    description: Unique identifier for each stock movement event, used to track and audit individual inventory transactions.
+    description: Unique identifier for each stock movement event, used to track and audit individual inventory 
+      transactions.
   - name: store_code
     type: string
     description: Code identifying the store or location where the stock movement occurred.
@@ -21,13 +22,14 @@ model:
     description: Code identifying the specific product or item involved in the movement.
   - name: movement_ts
     type: timestamp
-    description: Date and time the stock movement was recorded, enabling chronological tracking of inventory changes.
+    description: Date and time the stock movement was recorded, enabling chronological tracking of inventory 
+      changes.
   - name: movement_type
     type: string
     description: Category of movement sale, return or receipt, indicating why stock levels changed.
   - name: quantity
     type: integer
-
+    description: Number of stock units recorded in this movement.
 source:
   type: landing
   path: '{landing_root}/stock_movement'

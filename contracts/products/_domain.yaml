@@ -17,16 +17,19 @@ retention:
   silver: P90D
 
 # Daily product, price and promotion masters. Small and slow-moving, so a sudden change in size is what matters.
+# Demo setting: every freshness window below is the production window plus 7 days
+# (10,080 minutes), so a demo workspace that is not loaded every day still reads healthy.
+# For a live estate, use the ideal value noted on each line.
 slo:
   freshness:
     bronze:
-      max_delay_minutes: 1500
+      max_delay_minutes: 11580  # ideal: 1500 (25 h)
       check_columns: [_lakelogic_processed_at]
     silver:
-      max_delay_minutes: 1560
+      max_delay_minutes: 11640  # ideal: 1560 (26 h)
       check_columns: [_lakelogic_processed_at]
     gold:
-      max_delay_minutes: 1620
+      max_delay_minutes: 11700  # ideal: 1620 (27 h)
       check_columns: [_lakelogic_processed_at]
   row_count:
     bronze:
@@ -65,6 +68,13 @@ slo:
         min_good_ratio: 0.9
 
 ownership:
+  # Named roles: who answers what the data means, and who keeps it correct.
+  business_owner:
+    name: Head of Merchandising
+    accountable_for: [business_semantics, blocking_questions, cost]
+  data_steward:
+    name: Product Data Steward
+    accountable_for: [source_authority, pii_signoff]
   team: merchandising
   contacts:
   - name: Merchandising on-call
@@ -73,8 +83,27 @@ ownership:
   cost_center: ''
   domain_owner: Merchandising
   jira_project: ''
-
+  business_owner:
+    name: Head of Merchandising
+    accountable_for:
+    - business_semantics
+    - blocking_questions
+    - cost
+  data_steward:
+    name: Product Data Steward
+    accountable_for:
+    - source_authority
+    - pii_signoff
 compliance:
+  # Why the domain's data exists (standard: Purpose Required).
+  purpose: Product, price and promotion masters, kept because every sales, stock and supplier figure is cut by product, category and offer.
+  # Medium risk, so the DPO reviews it (standard: Medium Risk DPO Recommended).
+  # LakeWell-Retail is fictional: the review below is part of the demo, not a real sign-off.
+  dpo_reviewed: true
+  dpo_review:
+    reviewed_by: LakeWell Data Protection Officer
+    reviewed_on: '2026-12-02'
+    outcome: Approved. Medium risk; personal data is classified, retained to policy and erasable.
   erasure:
     strategy: nullify
   frameworks:
@@ -96,6 +125,8 @@ compliance:
       applicable: false
   risk_level: medium
   risk_triggers: []
+  purpose: Product, price and promotion masters, kept because every sales, stock and supplier figure is cut by 
+    product, category and offer.
 
 observatory:
   api_key: ''
@@ -107,110 +138,95 @@ observatory:
   endpoint: ''
 
 products:
-  - id: gold_product_pricing
-    name: Gold Product Pricing
-    description: Tracks the pricing history and details of gold products.
-    lifecycle: proposed
-    expected_outputs:
-    - id: gold_fact_price_list
-      name: Gold — Fact Price List
-      kind: table
-      required: true
-    - id: gold_dim_product
-      name: Gold — Dim Product (SCD2)
-      kind: table
-      required: true
+- id: gold_product_pricing
+  name: Product Pricing
+  description: The product list with history, and the price of each product from each date.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_product
+    name: Gold — Dim Product (SCD2)
+    kind: table
+  - id: gold_fact_price_list
+    name: Gold — Fact Price List
+    kind: table
+  - id: gold_fact_price_list_daily
+    name: Gold — Fact Price List Daily
+    kind: table
+- id: promotions
+  name: Promotions
+  description: Which product was on offer, when, and by how much.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_promotion
+    name: Gold — Dim Promotion
+    kind: table
+
+relationships:
+- from: Product
+  verb: is sold on
+  to: Till line
+  cardinality: one_to_many
+  x-columns:
+    Product: pos_code
+    Till line: pos_code
+- from: Product
+  verb: is sold on
+  to: Online order line
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Online order line: sku
+- from: Product
+  verb: is priced by
+  to: Price
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Price: sku
+- from: Product
+  verb: is discounted by
+  to: Promotion
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Promotion: sku
+- from: Product
+  verb: is counted in
+  to: Stock count
+  cardinality: one_to_many
+  x-columns:
+    Product: stock_code
+    Stock count: stock_code
+- from: Product
+  verb: is moved by
+  to: Stock movement
+  cardinality: one_to_many
+  x-columns:
+    Product: stock_code
+    Stock movement: stock_code
+- from: Product
+  verb: is ordered on
+  to: Purchase order line
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Purchase order line: sku
+
 concepts:
-  Product Catalogue:
-    definition: A comprehensive list of all products the business sells or stocks,
-      including identifiers, names, and tax details.
+  Product:
+    definition: An item LakeWell sells, with its brand, category, till code and stock code.
     identifier: sku
     also_called:
-    - Product
-  Product Pricing:
-    definition: A record of the selling prices for each product, denominated in Thai
-      Baht.
+    - Product Catalogue
+    - SKU
+  Price:
+    definition: What a product costs from a given date.
+    identifier: effective_from
     also_called:
+    - Product Pricing
     - Price list
-  Product Promotion:
-    definition: A record of a promotional campaign, including the discount percentage
-      and active date window.
+  Promotion:
+    definition: A discount on one product between two dates.
     identifier: promo_id
     also_called:
-    - Promotion
-relationships:
-- from: Product Catalogue
-  verb: is delivered as
-  to: Delivery note line
-  cardinality: one_to_many
-  x-columns:
-    Delivery note line: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: is received as
-  to: Goods Receipt Line
-  cardinality: one_to_many
-  x-columns:
-    Goods Receipt Line: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: holds snapshot of
-  to: Inventory Snapshot
-  cardinality: one_to_many
-  x-columns:
-    Inventory Snapshot: stock_code
-    Product Catalogue: stock_code
-- from: Product Catalogue
-  verb: is ordered in
-  to: Procurement Order Line
-  cardinality: one_to_many
-  x-columns:
-    Procurement Order Line: sku
-    Product Catalogue: sku
-- from: Product Pricing
-  verb: is priced in
-  to: Product Catalogue
-  cardinality: one_to_many
-  x-columns:
-    Product Pricing: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: includes in sales
-  to: Sale Line Item
-  cardinality: unknown
-- from: Product Catalogue
-  verb: identifies
-  to: Stock Movement
-  cardinality: one_to_many
-  x-columns:
-    Stock Movement: stock_code
-    Product Catalogue: sku
-- from: Product Promotion
-  verb: is applied to
-  to: Sale Line Item
-  cardinality: one_to_many
-- from: Product Catalogue
-  verb: is ordered in
-  to: Order Item
-  cardinality: one_to_many
-  x-columns:
-    Order Item: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: is promoted
-  to: Product Promotion
-  cardinality: one_to_many
-  x-columns:
-    Product Promotion: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: receives reviews for
-  to: Customer Review
-  cardinality: one_to_many
-  x-columns:
-    Customer Review: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: supplies product categories for
-  to: Daily
-  cardinality: unknown
+    - Product Promotion
