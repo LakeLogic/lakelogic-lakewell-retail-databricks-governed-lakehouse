@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: member_cards
+  data_product_output: gold_dim_crm_member
   title: Gold — Dim Crm Member (SCD2)
   target_layer: gold
   description: 'grain: one row per member record as held in the CRM'
@@ -13,43 +15,46 @@ model:
   - name: crm_member_sk
     type: string
     required: false
-    description: 'Surrogate key: sha256 of the business key and the version start,
-      written by the materializer; ''-1'' is the unknown member.'
+    description: "Surrogate key: sha256 of the business key and the version start, written by the materializer; '-1'
+      is the unknown member."
   - name: crm_member_id
     type: string
     required: true
-    description: Unique identifier assigned to each member in the CRM system, used
-      to track and reference member records across the platform.
+    description: Unique identifier assigned to each member in the CRM system, used to track and reference member 
+      records across the platform.
   - name: status
     type: string
     required: false
-    description: Current membership status (Active, Lapsed or Merged), reflecting
-      the member's standing in the CRM at the time of extraction.
+    description: Current membership status (Active, Lapsed or Merged), reflecting the member's standing in the CRM 
+      at the time of extraction.
   - name: joined_date
     type: date
     required: false
-    description: The date the member first registered or was created in the CRM, marking
-      the start of their membership relationship.
+    description: The date the member first registered or was created in the CRM, marking the start of their 
+      membership relationship.
   - name: consent_marketing
     type: string
     required: false
-    description: Records whether the member has given consent to receive marketing
-      communications, as captured in the CRM at source.
+    description: Records whether the member has given consent to receive marketing communications, as captured in 
+      the CRM at source.
   - name: consent_profiling
     type: string
     required: false
-    description: Records whether the member has consented to having their data used
-      for profiling or personalisation purposes.
+    description: Records whether the member has consented to having their data used for profiling or 
+      personalisation purposes.
   - name: consent_sharing
     type: string
     required: false
-    description: Records whether the member has consented to their data being shared
-      with third parties or partner organisations.
+    description: Records whether the member has consented to their data being shared with third parties or partner 
+      organisations.
   - name: merged_into
     type: string
     required: false
-    description: If this member record was identified as a duplicate and consolidated,
-      this field holds the ID of the surviving master record it was merged into.
+    description: If this member record was identified as a duplicate and consolidated, this field holds the ID of 
+      the surviving master record it was merged into.
+    foreign_key:
+      contract: gold_dim_crm_member
+      column: crm_member_id
   - name: effective_from
     type: timestamp
     required: false
@@ -70,7 +75,6 @@ model:
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_dim_crm_member
 
 primary_key:

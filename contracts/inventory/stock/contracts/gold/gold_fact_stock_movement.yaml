@@ -15,16 +15,17 @@ model:
   - name: movement_id
     type: string
     required: true
-    description: Unique identifier for each stock movement event, used to track and
-      audit individual inventory transactions.
+    description: Unique identifier for each stock movement event, used to track and audit individual inventory 
+      transactions.
   - name: net_units_moved
     type: integer
     required: false
+    description: Signed change in units held after applying the movement direction.
   - name: movement_ts
     type: timestamp
     required: false
-    description: Date and time the stock movement was recorded, enabling chronological
-      tracking of inventory changes.
+    description: Date and time the stock movement was recorded, enabling chronological tracking of inventory 
+      changes.
   - name: stock_code
     type: string
     required: false
@@ -35,16 +36,16 @@ model:
     foreign_key:
       contract: gold_dim_store
       column: store_sk
-    description: Surrogate key of gold_dim_store, looked up as of movement_ts; '-1'
-      when the dimension does not know the row.
+    description: Surrogate key of gold_dim_store, looked up as of movement_ts; '-1' when the dimension does not 
+      know the row.
   - name: movement_type_sk
     type: string
     required: true
     foreign_key:
       contract: gold_dim_movement_type
       column: movement_type_sk
-    description: Surrogate key of gold_dim_movement_type, looked up on its business
-      key; '-1' when the dimension does not know the row.
+    description: Surrogate key of gold_dim_movement_type, looked up on its business key; '-1' when the dimension 
+      does not know the row.
   - name: movement_date
     type: date
     required: false
@@ -53,7 +54,6 @@ model:
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_stock_movement
 
 primary_key:
@@ -96,8 +96,8 @@ transformations:
     FROM source r
     LEFT JOIN gold_dim_store d1
       ON  r.store_code = d1.store_code
-      AND r.movement_ts >= d1.effective_from
-      AND r.movement_ts < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.movement_ts AS TIMESTAMP) >= d1.effective_from
+      AND CAST(r.movement_ts AS TIMESTAMP) < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
     LEFT JOIN gold_dim_movement_type d2
       ON  r.movement_type = d2.movement_type
 - phase: pre

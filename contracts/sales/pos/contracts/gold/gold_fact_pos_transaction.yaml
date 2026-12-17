@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: till_sales
+  data_product_output: gold_fact_pos_transaction
   title: Gold — Fact Pos Transaction
   target_layer: gold
   description: 'grain: one row per point-of-sale transaction event'
@@ -119,8 +121,8 @@ transformations:
     FROM source r
     LEFT JOIN gold_dim_store d1
       ON  r.store_code = d1.store_code
-      AND r.event_ts >= d1.effective_from
-      AND r.event_ts < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.event_ts AS TIMESTAMP) >= d1.effective_from
+      AND CAST(r.event_ts AS TIMESTAMP) < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
     LEFT JOIN gold_dim_event_type d2
       ON  r.event_type = d2.event_type
     LEFT JOIN gold_dim_tender d3

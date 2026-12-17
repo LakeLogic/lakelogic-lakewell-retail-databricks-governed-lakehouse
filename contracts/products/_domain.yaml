@@ -73,7 +73,17 @@ ownership:
   cost_center: ''
   domain_owner: Merchandising
   jira_project: ''
-
+  business_owner:
+    name: Head of Merchandising
+    accountable_for:
+    - business_semantics
+    - blocking_questions
+    - cost
+  data_steward:
+    name: Product Data Steward
+    accountable_for:
+    - source_authority
+    - pii_signoff
 compliance:
   erasure:
     strategy: nullify
@@ -96,6 +106,8 @@ compliance:
       applicable: false
   risk_level: medium
   risk_triggers: []
+  purpose: Product, price and promotion masters, kept because every sales, stock and supplier figure is cut by 
+    product, category and offer.
 
 observatory:
   api_key: ''
@@ -107,106 +119,95 @@ observatory:
   endpoint: ''
 
 products:
-  - id: gold_product_pricing
-    name: Gold Product Pricing
-    description: Tracks the pricing history and details of gold products.
-    lifecycle: proposed
-    expected_outputs:
-    - id: gold_fact_price_list
-      name: Gold — Fact Price List
-      kind: table
-      required: true
-    - id: gold_dim_product
-      name: Gold — Dim Product (SCD2)
-      kind: table
-      required: true
+- id: gold_product_pricing
+  name: Product Pricing
+  description: The product list with history, and the price of each product from each date.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_product
+    name: Gold — Dim Product (SCD2)
+    kind: table
+  - id: gold_fact_price_list
+    name: Gold — Fact Price List
+    kind: table
+  - id: gold_fact_price_list_daily
+    name: Gold — Fact Price List Daily
+    kind: table
+- id: promotions
+  name: Promotions
+  description: Which product was on offer, when, and by how much.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_promotion
+    name: Gold — Dim Promotion
+    kind: table
+
+relationships:
+- from: Product
+  verb: is sold on
+  to: Till line
+  cardinality: one_to_many
+  x-columns:
+    Product: pos_code
+    Till line: pos_code
+- from: Product
+  verb: is sold on
+  to: Online order line
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Online order line: sku
+- from: Product
+  verb: is priced by
+  to: Price
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Price: sku
+- from: Product
+  verb: is discounted by
+  to: Promotion
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Promotion: sku
+- from: Product
+  verb: is counted in
+  to: Stock count
+  cardinality: one_to_many
+  x-columns:
+    Product: stock_code
+    Stock count: stock_code
+- from: Product
+  verb: is moved by
+  to: Stock movement
+  cardinality: one_to_many
+  x-columns:
+    Product: stock_code
+    Stock movement: stock_code
+- from: Product
+  verb: is ordered on
+  to: Purchase order line
+  cardinality: one_to_many
+  x-columns:
+    Product: sku
+    Purchase order line: sku
+
 concepts:
-  Product Catalogue:
-    definition: A comprehensive list of all products the business sells or stocks,
-      including identifiers, names, and tax details.
+  Product:
+    definition: An item LakeWell sells, with its brand, category, till code and stock code.
     identifier: sku
     also_called:
-    - Product
-  Product Pricing:
-    definition: A record of the selling prices for each product, denominated in Thai
-      Baht.
+    - Product Catalogue
+    - SKU
+  Price:
+    definition: What a product costs from a given date.
+    identifier: effective_from
     also_called:
+    - Product Pricing
     - Price list
-  Product Promotion:
-    definition: A record of a promotional campaign, including the discount percentage
-      and active date window.
+  Promotion:
+    definition: A discount on one product between two dates.
     identifier: promo_id
     also_called:
-    - Promotion
-relationships:
-- from: Product Catalogue
-  verb: is delivered as
-  to: Delivery note line
-  cardinality: one_to_many
-  x-columns:
-    Delivery note line: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: is received as
-  to: Goods Receipt Line
-  cardinality: one_to_many
-  x-columns:
-    Goods Receipt Line: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: holds snapshot of
-  to: Inventory Snapshot
-  cardinality: one_to_many
-  x-columns:
-    Inventory Snapshot: stock_code
-    Product Catalogue: stock_code
-- from: Product Catalogue
-  verb: is ordered in
-  to: Procurement Order Line
-  cardinality: one_to_many
-  x-columns:
-    Procurement Order Line: sku
-    Product Catalogue: sku
-- from: Product Pricing
-  verb: has pricing for
-  to: Product Catalogue
-  cardinality: one_to_many
-  x-columns:
-    Product Pricing: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: includes in sales
-  to: Sale Line Item
-  cardinality: unknown
-- from: Product Catalogue
-  verb: identifies
-  to: Stock Movement
-  cardinality: one_to_many
-  x-columns:
-    Stock Movement: stock_code
-    Product Catalogue: sku
-- from: Product Promotion
-  verb: is applied to
-  to: Sale Line Item
-  cardinality: one_to_many
-- from: Product Catalogue
-  verb: is ordered in
-  to: Order Item
-  cardinality: one_to_many
-  x-columns:
-    Order Item: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: is promoted
-  to: Product Promotion
-  cardinality: one_to_many
-  x-columns:
-    Product Promotion: sku
-    Product Catalogue: sku
-- from: Product Catalogue
-  verb: receives reviews for
-  to: Customer Review
-  cardinality: one_to_many
-  x-columns:
-    Customer Review: sku
-    Product Catalogue: sku
+    - Product Promotion

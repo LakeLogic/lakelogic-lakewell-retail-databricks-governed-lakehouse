@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: member_cards
+  data_product_output: gold_dim_crm_member_status
   title: Gold — Dim Crm Member Status
   target_layer: gold
   description: 'grain: one row per status'

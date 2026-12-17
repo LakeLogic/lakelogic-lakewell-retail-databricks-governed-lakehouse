@@ -2,6 +2,8 @@
 version: 1.0.0
 
 info:
+  data_product: customer_feedback
+  data_product_output: gold_fact_feedback_daily
   title: Gold — Fact Feedback Daily
   target_layer: gold
   description: 'grain: one row per feedback date, channel, store and product category. How many

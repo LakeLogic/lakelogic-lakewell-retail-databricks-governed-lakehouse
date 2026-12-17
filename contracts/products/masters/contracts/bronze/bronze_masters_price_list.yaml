@@ -12,13 +12,15 @@ model:
   fields:
   - name: sku
     type: string
-    description: Unique product code that identifies each item in the Masters catalogue, used to link pricing to the correct product across systems.
+    description: Unique product code that identifies each item in the Masters catalogue, used to link pricing to 
+      the correct product across systems.
   - name: effective_from
     type: date
-    description: The date from which this price becomes active, allowing the business to track price changes and apply the correct rate over time.
+    description: The date from which this price becomes active, allowing the business to track price changes and 
+      apply the correct rate over time.
   - name: price_baht
     type: decimal
-
+    description: The listed selling price in Thai baht.
 source:
   type: landing
   path: '{landing_root}/price_list'

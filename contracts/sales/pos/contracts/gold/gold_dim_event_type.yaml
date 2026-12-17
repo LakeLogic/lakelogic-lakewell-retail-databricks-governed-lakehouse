@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: till_sales
+  data_product_output: gold_dim_event_type
   title: Gold — Dim Event Type
   target_layer: gold
   description: 'grain: one row per event_type'

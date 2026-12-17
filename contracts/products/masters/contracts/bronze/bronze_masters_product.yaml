@@ -12,7 +12,8 @@ model:
   fields:
   - name: sku
     type: string
-    description: The unique product identifier used across systems to track and reference each item in the catalogue.
+    description: The unique product identifier used across systems to track and reference each item in the 
+      catalogue.
   - name: pos_code
     type: string
     description: The barcode or code scanned at the point of sale to ring up this product at checkout.
@@ -21,22 +22,26 @@ model:
     description: The warehouse reference code used to locate and manage this product in inventory.
   - name: name_en
     type: string
-    description: The official English product name as it appears on labels, receipts, and customer-facing materials.
+    description: The official English product name as it appears on labels, receipts, and customer-facing 
+      materials.
   - name: name_th
     type: string
     description: The official Thai-language product name used for local market display and compliance.
   - name: brand
     type: string
-    description: The brand or manufacturer this product belongs to, used for grouping and reporting by brand portfolio.
+    description: The brand or manufacturer this product belongs to, used for grouping and reporting by brand 
+      portfolio.
   - name: category
     type: string
-    description: The product classification (e.g. Skincare, Vitamins & Supplements) used to organise the catalogue and drive merchandising decisions.
+    description: The product classification (e.g. Skincare, Vitamins & Supplements) used to organise the catalogue 
+      and drive merchandising decisions.
   - name: vat_code
     type: string
-    description: The VAT treatment code assigned to this product, determining how tax is calculated at the point of sale.
+    description: The VAT treatment code assigned to this product, determining how tax is calculated at the point of
+      sale.
   - name: supplier_name
     type: string
-
+    description: Trading name of the supplier recorded against this product.
 source:
   type: landing
   path: '{landing_root}/product'

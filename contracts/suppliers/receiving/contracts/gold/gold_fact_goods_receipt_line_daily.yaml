@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: supplier_deliveries
+  data_product_output: gold_fact_goods_receipt_line_daily
   title: Gold — Fact Goods Receipt Line Daily
   target_layer: gold
   description: 'grain: one row per day'
@@ -13,9 +15,11 @@ model:
   - name: activity_date
     type: date
     required: true
+    description: The calendar day the activity happened on; one row per day.
   - name: total_received_qty
     type: integer
     required: false
+    description: Total units the store counted in.
   - name: date_key
     type: integer
     required: false
@@ -27,7 +31,6 @@ model:
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_goods_receipt_line_daily
 
 primary_key:

@@ -12,25 +12,31 @@ model:
   - name: receipt_id
     type: string
     required: true
+    description: The goods receipt number the store recorded.
   - name: po_id
     type: string
     required: true
+    description: The purchase order the goods were ordered on.
   - name: delivery_note_no
     type: string
     required: false
+    description: The supplier's delivery note number, as printed on the note.
   - name: store_code
     type: string
     required: true
+    description: The store that received the goods.
   - name: sku
     type: string
     required: true
+    description: The product's stock-keeping unit.
   - name: received_qty
     type: integer
     required: true
+    description: Units the store counted in.
   - name: received_date
     type: date
     required: true
-
+    description: The date the store received the goods.
 primary_key:
 - receipt_id
 - sku

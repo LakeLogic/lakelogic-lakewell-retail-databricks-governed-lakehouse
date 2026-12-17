@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: stock_levels
+  data_product_output: gold_fact_stock_snapshot_daily
   title: Gold — Fact Stock Snapshot Daily
   target_layer: gold
   description: 'grain: one row per day'
@@ -13,9 +15,11 @@ model:
   - name: activity_date
     type: date
     required: true
+    description: The calendar day the activity happened on; one row per day.
   - name: on_hand_units
     type: integer
     required: false
+    description: Units in the store (shelf and stockroom) at the end of the day.
   - name: date_key
     type: integer
     required: false
@@ -27,7 +31,6 @@ model:
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_stock_snapshot_daily
 
 primary_key:

@@ -12,7 +12,8 @@ model:
   fields:
   - name: promo_id
     type: string
-    description: Unique identifier for a promotional campaign, used to track and reference specific promotions across systems.
+    description: Unique identifier for a promotional campaign, used to track and reference specific promotions 
+      across systems.
   - name: sku
     type: string
     description: Stock Keeping Unit code that identifies the specific product included in the promotion.
@@ -24,7 +25,7 @@ model:
     description: The date the promotion expires and the discounted pricing is no longer applied.
   - name: discount_pct
     type: integer
-
+    description: Percentage discount offered for this SKU during the promotion.
 source:
   type: landing
   path: '{landing_root}/promotion'
@@ -38,7 +39,7 @@ source:
 
 primary_key:
 - promo_id
-
+- sku
 dataset: bronze_masters_promotion
 
 compliance:

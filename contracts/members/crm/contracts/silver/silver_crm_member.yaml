@@ -18,61 +18,62 @@ model:
   - name: crm_member_id
     type: string
     required: true
-    description: Unique identifier assigned to each member in the CRM system, used
-      to track and reference member records across the platform.
+    description: Unique identifier assigned to each member in the CRM system, used to track and reference member 
+      records across the platform.
   - name: full_name
     type: string
     required: false
     pii: true
     classification: person_name
-    description: The member's full legal name as recorded in the CRM. Personal data
-      — handle in accordance with data privacy policy.
+    description: The member's full legal name as recorded in the CRM. Personal data — handle in accordance with 
+      data privacy policy.
   - name: email
     type: string
     required: false
     pii: true
     classification: email
-    description: Primary email address on file for the member, used for communications
-      and account identification. Personal data — handle in accordance with data privacy
-      policy.
+    description: Primary email address on file for the member, used for communications and account identification. 
+      Personal data — handle in accordance with data privacy policy.
   - name: phone
     type: string
     required: false
     pii: true
     classification: phone
-    description: Member's contact phone number as stored in the CRM. Personal data
-      — handle in accordance with data privacy policy.
+    description: Member's contact phone number as stored in the CRM. Personal data — handle in accordance with data
+      privacy policy.
   - name: status
     type: string
     required: false
-    description: Current membership status (Active, Lapsed or Merged), reflecting
-      the member's standing in the CRM at the time of extraction.
+    description: Current membership status (Active, Lapsed or Merged), reflecting the member's standing in the CRM 
+      at the time of extraction.
   - name: joined_date
     type: date
     required: false
-    description: The date the member first registered or was created in the CRM, marking
-      the start of their membership relationship.
+    description: The date the member first registered or was created in the CRM, marking the start of their 
+      membership relationship.
   - name: consent_marketing
     type: string
     required: false
-    description: Records whether the member has given consent to receive marketing
-      communications, as captured in the CRM at source.
+    description: Records whether the member has given consent to receive marketing communications, as captured in 
+      the CRM at source.
   - name: consent_profiling
     type: string
     required: false
-    description: Records whether the member has consented to having their data used
-      for profiling or personalisation purposes.
+    description: Records whether the member has consented to having their data used for profiling or 
+      personalisation purposes.
   - name: consent_sharing
     type: string
     required: false
-    description: Records whether the member has consented to their data being shared
-      with third parties or partner organisations.
+    description: Records whether the member has consented to their data being shared with third parties or partner 
+      organisations.
   - name: merged_into
     type: string
     required: false
-    description: If this member record was identified as a duplicate and consolidated,
-      this field holds the ID of the surviving master record it was merged into.
-
+    description: If this member record was identified as a duplicate and consolidated, this field holds the ID of 
+      the surviving master record it was merged into.
+    foreign_key:
+      contract: silver_crm_member
+      column: crm_member_id
 primary_key:
 - crm_member_id
 
@@ -103,4 +104,6 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 compliance:
+  erasure:
+    subject_id_column: crm_member_id
   sensitivity: PII

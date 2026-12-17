@@ -161,6 +161,8 @@ resources:
             telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
       - task_key: sales_pos
         depends_on:
+        - task_key: members_crm
+        - task_key: products_masters
         - task_key: inventory_masters
         run_job_task:
           job_id: ${resources.jobs.sales_pos.id}
@@ -276,6 +278,23 @@ resources:
           job_parameters:
             run_bronze: '{{job.parameters.run_bronze}}'
             run_silver: '{{job.parameters.run_silver}}'
+            run_gold: '{{job.parameters.run_gold}}'
+            telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
+            telemetry_key: '{{job.parameters.telemetry_key}}'
+            telemetry_key_scope: '{{job.parameters.telemetry_key_scope}}'
+            telemetry_key_secret: '{{job.parameters.telemetry_key_secret}}'
+            telemetry_endpoint_secret: '{{job.parameters.telemetry_endpoint_secret}}'
+      - task_key: shared_shared
+        depends_on:
+        - task_key: inventory_stock
+        - task_key: members_crm
+        - task_key: products_masters
+        - task_key: sales_feedback
+        - task_key: sales_online
+        - task_key: sales_pos
+        run_job_task:
+          job_id: ${resources.jobs.shared_shared.id}
+          job_parameters:
             run_gold: '{{job.parameters.run_gold}}'
             telemetry_endpoint: '{{job.parameters.telemetry_endpoint}}'
             telemetry_key: '{{job.parameters.telemetry_key}}'

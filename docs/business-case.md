@@ -27,6 +27,7 @@ The goal is not one central team doing everything. Each domain keeps owning its 
 | Inventory | Supply Chain | Store master, stock management | Stores as CSV; stock snapshots and movements as CSV or Parquet |
 | Suppliers | Procurement | Procurement, supplier documents, goods receiving | Suppliers, purchase-order lines, delivery-note lines and goods receipts as CSV |
 | Reference | Retail Data Engineering | Internal | The date dimension, generated |
+| Shared | Retail Data Engineering | Shared | Nothing of its own: Gold tables that read across domains (store trading, stock cover, member 360) |
 
 Ownership is declared in each domain's `_domain.yaml` with a contact email, so a failed check reaches the team that can fix it.
 
@@ -101,8 +102,8 @@ None is confirmed yet by the owning teams; confirming one records it in that dom
 
 ### Where the ontology has gaps
 
-- **Online orders are not linked to members.** They carry their own customer ID and email; an explicit account-to-member mapping is the next rule to write.
-- **Freshness targets are empty.** Each `_domain.yaml` declares `freshness: {}`.
+- **Online orders carry no member key.** [`gold_dim_member_360`](../contracts/shared/shared/contracts/gold/gold_dim_member_360.yaml) links them to members by matching on email; the CRM team has not confirmed that rule, and it has not run on Databricks yet.
+- **Freshness targets cover a whole table**, not one store, so a single late store is not marked.
 - **Conflicting stock rows are de-duplicated, not held**, and stock codes with no product are not checked.
 
 Each gap is a question for the owning team, not a fix the platform makes alone.
@@ -207,7 +208,7 @@ Each planted issue has an intended outcome. The last column says what the contra
 | A return arrives the next day (`RTST012026111700048`) | Deduct it on the return date | Deducted on the return date in the member-sales product |
 | An online order is pending, then cancelled | Not counted as a sale | Counted only once its final status is completed, in the reconciliation; verified on Databricks |
 | The product master spells one category two ways ("Skin Care", "Skincare") | One controlled category list | Not yet: both appear in the report |
-| One store's stock feed is late (ST07) | Mark stock as stale | Not yet: no freshness targets declared |
+| One store's stock feed is late (ST07) | Mark stock as stale | Not yet: freshness targets cover the whole table, not one store |
 | A stock file has conflicting duplicates (ST03) | Hold conflicting rows | Not yet: reduced to the latest row |
 | A delivery records 48 received against 60 ordered (`PO-00001`) | Show the shortfall | Both quantities in Silver; no Gold product yet |
 
@@ -220,7 +221,7 @@ Each planted issue has an intended outcome. The last column says what the contra
 
 ## Reuse engineering patterns across sources
 
-Here, 72 contracts across six domains run through one set of drivers:
+Here, 78 contracts across seven domains run through one set of drivers:
 
 | Repeated work | Here |
 | --- | --- |
@@ -242,7 +243,7 @@ The governed output sits beside it, not over it. `gold_fact_member_sales_daily` 
 ## Not built yet
 
 - **Margin and repeat purchase.** Gross margin needs cost prices with effective dates, and a 30-day repeat rate needs at least 30 days after the offer for every member counted. The dataset has neither, so neither figure is shown.
-- **Online orders linked to members.**
+- **An approved link from online accounts to members.** Member 360 matches on email only.
 - **Stock freshness, conflicting-row holds and supplier shortfall products** (see the gaps above).
 
 ## What this is not

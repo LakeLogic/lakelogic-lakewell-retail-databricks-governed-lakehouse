@@ -73,7 +73,17 @@ ownership:
   cost_center: ''
   domain_owner: Supply Chain
   jira_project: ''
-
+  business_owner:
+    name: Head of Supply Chain
+    accountable_for:
+    - business_semantics
+    - blocking_questions
+    - cost
+  data_steward:
+    name: Inventory Data Steward
+    accountable_for:
+    - source_authority
+    - pii_signoff
 compliance:
   erasure:
     strategy: nullify
@@ -96,6 +106,7 @@ compliance:
       applicable: false
   risk_level: medium
   risk_triggers: []
+  purpose: Store stock snapshots and movements, kept for availability, replenishment and shrink reporting.
 
 observatory:
   api_key: ''
@@ -107,81 +118,77 @@ observatory:
   endpoint: ''
 
 products:
-  - id: stock_movements
-    name: Stock Movements
-    description: Tracks stock movements and related store information.
-    lifecycle: proposed
-    expected_outputs:
-    - id: gold_fact_stock_movement
-      name: Gold — Fact Stock Movement
-      kind: table
-      required: true
-    - id: gold_dim_store
-      name: Gold — Dim Store (SCD2)
-      kind: table
-      required: true
+- id: stores
+  name: Stores
+  description: The store list with region, format and history.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_store
+    name: Gold — Dim Store (SCD2)
+    kind: table
+- id: stock_levels
+  name: Stock Levels
+  description: Units on hand in each store, for each product, each day.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_stock_snapshot
+    name: Gold — Fact Stock Snapshot
+    kind: table
+  - id: gold_fact_stock_snapshot_daily
+    name: Gold — Fact Stock Snapshot Daily
+    kind: table
+- id: stock_movements
+  name: Stock Movements
+  description: What moved stock in or out of a store, and how many units.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_stock_movement
+    name: Gold — Fact Stock Movement
+    kind: table
+  - id: gold_fact_stock_movement_daily
+    name: Gold — Fact Stock Movement Daily
+    kind: table
+  - id: gold_dim_movement_type
+    name: Gold — Dim Movement Type
+    kind: table
+
+relationships:
+- from: Store
+  verb: rings up
+  to: Till transaction
+  cardinality: one_to_many
+  x-columns:
+    Store: store_code
+    Till transaction: store_code
+- from: Store
+  verb: holds
+  to: Stock count
+  cardinality: one_to_many
+  x-columns:
+    Store: store_code
+    Stock count: store_code
+- from: Store
+  verb: records
+  to: Stock movement
+  cardinality: one_to_many
+  x-columns:
+    Store: store_code
+    Stock movement: store_code
+
 concepts:
-  Store Directory:
-    definition: A reference dataset of all physical retail locations, including their
-      names, regions, and opening dates.
+  Store:
+    definition: A shop, with its region, format and opening date.
     identifier: store_code
     also_called:
-    - Store
-  Stock Movement:
-    definition: A record of a stock movement, including product, location, and quantity
-      moved.
+    - Store Directory
+  Stock count:
+    definition: Units of one product on hand in one store on one day.
+    identifier: snapshot_date
+    also_called:
+    - Inventory Snapshot
+    - Snapshot
+  Stock movement:
+    definition: A sale, return or receipt that changes what a store holds.
     identifier: movement_id
     also_called:
     - Movement
-  Inventory Snapshot:
-    definition: A point-in-time record of the inventory levels at a store, including
-      product and quantity on hand.
-    also_called:
-    - Snapshot
-relationships:
-- from: Stock Movement
-  verb: identifies
-  to: Product Catalogue
-  cardinality: one_to_many
-  x-columns:
-    Product Catalogue: stock_code
-    Stock Movement: movement_id
-- from: Store Directory
-  verb: records
-  to: Goods Receipt Line
-  cardinality: one_to_many
-  x-columns:
-    Goods Receipt Line: store_code
-    Store Directory: store_code
-- from: Store Directory
-  verb: captures
-  to: Inventory Snapshot
-  cardinality: one_to_many
-  x-columns:
-    Inventory Snapshot: store_code
-    Store Directory: store_code
-- from: Store Directory
-  verb: delivers to
-  to: Procurement Order Line
-  cardinality: one_to_many
-  x-columns:
-    Procurement Order Line: deliver_to_store
-    Store Directory: store_code
-- from: Store Directory
-  verb: tracks
-  to: Stock Movement
-  cardinality: one_to_many
-  x-columns:
-    Stock Movement: store_code
-    Store Directory: store_code
-- from: Store Directory
-  verb: generates
-  to: Point-of-Sale Transaction
-  cardinality: one_to_many
-  x-columns:
-    Point-of-Sale Transaction: store_code
-    Store Directory: store_code
-- from: Store Directory
-  verb: receives
-  to: Customer Review
-  cardinality: one_to_many

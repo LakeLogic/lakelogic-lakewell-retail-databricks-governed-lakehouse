@@ -12,19 +12,22 @@ model:
   fields:
   - name: store_code
     type: string
-    description: Unique identifier assigned to each store, used to link inventory and sales data back to a specific location.
+    description: Unique identifier assigned to each store, used to link inventory and sales data back to a specific
+      location.
   - name: store_name
     type: string
     description: The trading name of the store as it appears in reports and customer-facing materials.
   - name: region
     type: string
-    description: The geographic region the store belongs to, used to group and compare performance across territories.
+    description: The geographic region the store belongs to, used to group and compare performance across 
+      territories.
   - name: format
     type: string
-    description: The store's retail format (Mall, Street or Hypermarket), which drives ranging and replenishment rules.
+    description: The store's retail format (Mall, Street or Hypermarket), which drives ranging and replenishment 
+      rules.
   - name: opened_date
     type: date
-
+    description: Date the store first opened for trading.
 source:
   type: landing
   path: '{landing_root}/store'

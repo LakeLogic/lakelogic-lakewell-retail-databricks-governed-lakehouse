@@ -12,25 +12,31 @@ model:
   - name: delivery_note_no
     type: string
     required: true
+    description: The supplier's delivery note number, as printed on the note.
   - name: po_id
     type: string
     required: true
+    description: The purchase order the goods were ordered on.
   - name: supplier_name
     type: string
     required: false
+    description: The supplier's trading name.
   - name: delivered_to
     type: string
     required: true
+    description: The store the goods were delivered to.
   - name: delivery_date
     type: date
     required: true
+    description: The date printed on the delivery note.
   - name: sku
     type: string
     required: true
+    description: The product's stock-keeping unit.
   - name: delivered_qty
     type: integer
     required: true
-
+    description: Units the delivery note says were delivered.
 primary_key:
 - delivery_note_no
 - sku

@@ -73,7 +73,17 @@ ownership:
   cost_center: ''
   domain_owner: CRM
   jira_project: ''
-
+  business_owner:
+    name: Head of Loyalty
+    accountable_for:
+    - business_semantics
+    - blocking_questions
+    - cost
+  data_steward:
+    name: CRM Data Steward
+    accountable_for:
+    - source_authority
+    - pii_signoff
 compliance:
   erasure:
     strategy: nullify
@@ -96,6 +106,8 @@ compliance:
       applicable: false
   risk_level: medium
   risk_triggers: []
+  purpose: Loyalty members and their cards, kept so sales can be tied to members for loyalty reporting; personal 
+    data is classified and can be erased on request.
 
 observatory:
   api_key: ''
@@ -105,100 +117,61 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+products:
+- id: member_cards
+  name: Members and Cards
+  description: Each CRM record with its consent, and the member every loyalty card belongs to.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_member_card
+    name: Gold — Dim Member Card
+    kind: table
+  - id: gold_dim_crm_member
+    name: Gold — Dim Crm Member (SCD2)
+    kind: table
+  - id: gold_dim_crm_member_status
+    name: Gold — Dim Crm Member Status
+    kind: table
+
+relationships:
+- from: Member
+  verb: carries
+  to: Loyalty card
+  cardinality: one_to_many
+  x-columns:
+    Member: crm_member_id
+    Loyalty card: crm_member_id
+- from: Member
+  verb: is given
+  to: Approved card mapping
+  cardinality: one_to_many
+  x-columns:
+    Member: crm_member_id
+    Approved card mapping: crm_member_id
+- from: Loyalty card
+  verb: is scanned in
+  to: Till transaction
+  cardinality: one_to_many
+  x-columns:
+    Loyalty card: card_no
+    Till transaction: member_ref
+
 concepts:
-  Customer Profile:
-    definition: A cleansed record of each member's personal details and membership
-      status.
+  Member:
+    definition: A person in the membership programme. Two CRM records for one person are one member.
     identifier: crm_member_id
     also_called:
-    - Member
-  Member Matching Rule:
-    definition: The rule for determining which CRM member records belong to the same
-      member.
-    identifier: crm_member_id
-    also_called:
-    - Member match
-  Loyalty Card:
-    definition: A record of a loyalty card issued to a member, including card number
-      and status.
+    - Customer Profile
+    not_to_be_confused_with: CRM record. Counting records counts some people twice.
+  Loyalty card:
+    definition: The card a member shows at the till. A lost card is replaced and the old one is kept.
     identifier: card_no
     also_called:
     - Card
-  Card Approval:
-    definition: An approved mapping of a loyalty card to a member, including approval
-      details.
+    - Member Loyalty Card
+  Approved card mapping:
+    definition: A card missing from the CRM export, mapped to a member by a named approver with a reason.
     identifier: card_no
     also_called:
+    - Card Approval
     - Card mapping
-  Member Loyalty Card:
-    definition: A record of a loyalty card linked to a member, including card number
-      and member key.
-    identifier: card_no
-    also_called:
-    - Member card
-  Member status:
-    definition: 'grain: one row per status'
-    identifier: status
-relationships:
-- from: Customer Profile
-  verb: places
-  to: Online Order
-  cardinality: one_to_many
-  x-columns:
-    Online Order: online_customer_id
-    Customer Profile: crm_member_id
-- from: Customer Profile
-  verb: generates
-  to: Point-of-Sale Transaction
-  cardinality: one_to_many
-  x-columns:
-    Point-of-Sale Transaction: member_ref
-    Customer Profile: crm_member_id
-- from: Customer Profile
-  verb: has approved cards
-  to: Card Approval
-  cardinality: one_to_many
-- from: Customer Profile
-  verb: has loyalty card
-  to: Loyalty Card
-  cardinality: one_to_many
-- from: Member Loyalty Card
-  verb: is used in
-  to: Sale Line Item
-  cardinality: unknown
-- from: Customer Profile
-  verb: has loyalty card
-  to: Member Loyalty Card
-  cardinality: one_to_many
-- from: Customer Profile
-  verb: is matched by
-  to: Member Matching Rule
-  cardinality: one_to_many
-  x-columns:
-    Member Matching Rule: member_key
-    Customer Profile: crm_member_id
-- from: Member Loyalty Card
-  verb: is used for
-  to: Point-of-Sale Transaction
-  cardinality: one_to_many
-  x-columns:
-    Point-of-Sale Transaction: member_ref
-    Member Loyalty Card: card_no
-- from: Member Matching Rule
-  verb: has approved cards
-  to: Card Approval
-  cardinality: one_to_many
-- from: Member Matching Rule
-  verb: applies to
-  to: Loyalty Card
-  cardinality: one_to_many
-  x-columns:
-    Loyalty Card: crm_member_id
-    Member Matching Rule: crm_member_id
-- from: Member Matching Rule
-  verb: matches
-  to: Member Loyalty Card
-  cardinality: one_to_many
-  x-columns:
-    Member Loyalty Card: member_key
-    Member Matching Rule: crm_member_id

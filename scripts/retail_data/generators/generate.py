@@ -40,6 +40,11 @@ MIN_DAYS = 7
 #: Stock and supplier feeds cover the last this-many days: their story (stock-outs, short deliveries)
 #: needs months, not years, and daily per-store snapshots are the bulkiest data.
 OPS_DAYS = 180
+#: The distribution centre's lorry reaches every store on these weekdays (Monday, Thursday). A product at
+#: or below REORDER_AT units the evening before is topped up to its opening level; fast sellers can still
+#: run out between deliveries, which is what the stock cover table is there to show.
+DC_DELIVERY_DAYS = (0, 3)
+REORDER_AT = 3
 #: How streamed history lands: "minute" (one file per minute of events, the live feed) or "day"
 #: (one file per day, as a broker sink compacts history; a 2-year backfill is ~730 files a feed).
 STREAM_GRAIN = "minute"
@@ -536,17 +541,32 @@ def generate(scale: str, out: str, seed: int, days: int | None = None, stream_gr
 
     # ---------------------------------------------------------------- stock movements, balances, snapshots
     ops_from = days[max(0, len(days) - ops_days)]  # stock and supplier files cover the last ops_days
+    book: dict[tuple[str, str], int] = {}
+    offset: dict[tuple[str, str], int] = defaultdict(int)
+    for s in stores:
+        for p in assortment[s["code"]]:
+            book[(s["code"], p["stock"])] = rng.randrange(60, 220)
+    # The distribution centre's top-ups. Supplier deliveries alone restock a few products a day, so
+    # over months the shelves ran dry while the tills kept selling. On a delivery day, a product that
+    # ended the day before at or below REORDER_AT units is filled back to its opening level at 05:00,
+    # as a "replenishment" movement, so snapshots still equal opening stock plus movements. No RNG.
+    level = dict(book)
+    for di, d in enumerate(days[:-1]):
+        for _, st, sc, _, _, q in movements[d]:
+            level[(st, sc)] = level.get((st, sc), 0) + q
+        nxt = days[di + 1]
+        if nxt.weekday() not in DC_DELIVERY_DAYS:
+            continue
+        for k in sorted(book):
+            if level[k] <= REORDER_AT:
+                mv_id[0] += 1
+                movements[nxt].append([f"MV{mv_id[0]:08d}", k[0], k[1], bkk(nxt, 5, 0), "replenishment", book[k] - level[k]])
     for d in days:
         if d < ops_from:
             continue
         W.csv(f"stock/movements_{d.isoformat()}.csv", ["movement_id", "store_code", "stock_code", "movement_ts", "movement_type", "quantity"], movements[d])
         W.csv(landed("landing/inventory/stock/stock_movement", d, f"movements_{d.isoformat()}.csv"),
               ["movement_id", "store_code", "stock_code", "movement_ts", "movement_type", "quantity"], movements[d])
-    book: dict[tuple[str, str], int] = {}
-    offset: dict[tuple[str, str], int] = defaultdict(int)
-    for s in stores:
-        for p in assortment[s["code"]]:
-            book[(s["code"], p["stock"])] = rng.randrange(60, 220)
     mv_by_day_key: dict[date, dict] = {d: defaultdict(int) for d in days}
     for d in days:
         for _, st, sc, _, _, q in movements[d]:

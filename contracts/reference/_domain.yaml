@@ -53,7 +53,17 @@ ownership:
   cost_center: ''
   domain_owner: Retail Data Engineering
   jira_project: ''
-
+  business_owner:
+    name: Head of Retail Data Engineering
+    accountable_for:
+    - business_semantics
+    - blocking_questions
+    - cost
+  data_steward:
+    name: Reference Data Steward
+    accountable_for:
+    - source_authority
+    - pii_signoff
 compliance:
   erasure:
     strategy: nullify
@@ -76,6 +86,8 @@ compliance:
       applicable: false
   risk_level: medium
   risk_triggers: []
+  purpose: Shared reference data (calendar and codes) that every other domain joins to, kept so all reports agree 
+    on dates and codes.
 
 observatory:
   api_key: ''
@@ -85,3 +97,13 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: shared_calendar
+  name: Shared Calendar
+  description: One calendar that every domain joins to.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_date
+    name: Gold — Dim Date
+    kind: table

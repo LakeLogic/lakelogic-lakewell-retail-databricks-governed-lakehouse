@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: online_order_events
+  data_product_output: gold_dim_online_order_event_status
   title: Gold — Dim Online Order Event Status
   target_layer: gold
   description: 'grain: one row per status'

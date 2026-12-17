@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: supplier_deliveries
+  data_product_output: gold_fact_goods_receipt_line
   title: Gold — Fact Goods Receipt Line
   target_layer: gold
   description: 'grain: one row per goods receipt line (receipt_id + sku)'
@@ -13,42 +15,47 @@ model:
   - name: receipt_id
     type: string
     required: true
+    description: The goods receipt number the store recorded.
   - name: sku
     type: string
     required: true
+    description: The product's stock-keeping unit.
   - name: total_received_qty
     type: integer
     required: false
+    description: Total units the store counted in.
   - name: po_id
     type: string
     required: false
+    description: The purchase order the goods were ordered on.
   - name: delivery_note_no
     type: string
     required: false
+    description: The supplier's delivery note number, as printed on the note.
   - name: received_date
     type: date
     required: false
+    description: The date the store received the goods.
   - name: product_sk
     type: string
     required: true
     foreign_key:
       contract: gold_dim_product
       column: product_sk
-    description: Surrogate key of gold_dim_product, looked up as of received_date;
-      '-1' when the dimension does not know the row.
+    description: Surrogate key of gold_dim_product, looked up as of received_date; '-1' when the dimension does not
+      know the row.
   - name: store_sk
     type: string
     required: true
     foreign_key:
       contract: gold_dim_store
       column: store_sk
-    description: Surrogate key of gold_dim_store, looked up as of received_date; '-1'
-      when the dimension does not know the row.
+    description: Surrogate key of gold_dim_store, looked up as of received_date; '-1' when the dimension does not 
+      know the row.
   - name: system
     type: string
     required: true
     description: Source system this row came from
-
 dataset: gold_fact_goods_receipt_line
 
 primary_key:
@@ -94,12 +101,12 @@ transformations:
     FROM source r
     LEFT JOIN gold_dim_product d1
       ON  r.sku = d1.sku
-      AND r.received_date >= d1.effective_from
-      AND r.received_date < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.received_date AS TIMESTAMP) >= d1.effective_from
+      AND CAST(r.received_date AS TIMESTAMP) < COALESCE(d1.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
     LEFT JOIN gold_dim_store d2
       ON  r.store_code = d2.store_code
-      AND r.received_date >= d2.effective_from
-      AND r.received_date < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
+      AND CAST(r.received_date AS TIMESTAMP) >= d2.effective_from
+      AND CAST(r.received_date AS TIMESTAMP) < COALESCE(d2.effective_to, CAST('9999-12-31 00:00:00' AS TIMESTAMP))
 - phase: pre
   derive:
     field: system

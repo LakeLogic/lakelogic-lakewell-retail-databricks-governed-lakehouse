@@ -80,4 +80,6 @@ metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 
 compliance:
+  erasure:
+    subject_id_column: online_customer_id
   sensitivity: PII

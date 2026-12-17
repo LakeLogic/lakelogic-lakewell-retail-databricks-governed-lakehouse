@@ -12,19 +12,25 @@ model:
   fields:
   - name: receipt_id
     type: string
+    description: The goods receipt number the store recorded.
   - name: po_id
     type: string
+    description: The purchase order the goods were ordered on.
   - name: delivery_note_no
     type: string
+    description: The supplier's delivery note number, as printed on the note.
   - name: store_code
     type: string
+    description: The store that received the goods.
   - name: sku
     type: string
+    description: The product's stock-keeping unit.
   - name: received_qty
     type: integer
+    description: Units the store counted in.
   - name: received_date
     type: date
-
+    description: The date the store received the goods.
 source:
   type: landing
   path: '{landing_root}/goods_receipt_line'

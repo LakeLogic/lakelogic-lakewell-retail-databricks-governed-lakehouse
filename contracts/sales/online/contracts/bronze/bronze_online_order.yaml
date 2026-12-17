@@ -43,4 +43,6 @@ primary_key:
 dataset: bronze_online_order
 
 compliance:
+  erasure:
+    subject_id_column: online_customer_id
   sensitivity: PII

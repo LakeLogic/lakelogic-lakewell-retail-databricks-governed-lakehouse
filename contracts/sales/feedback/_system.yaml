@@ -60,6 +60,9 @@ server:
   silver:
     schema_policy:
       unknown_fields: drop
+  gold:
+    schema_policy:
+      unknown_fields: drop
 
 environments:
   dev:

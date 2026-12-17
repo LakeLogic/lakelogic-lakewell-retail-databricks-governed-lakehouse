@@ -12,10 +12,11 @@ model:
   fields:
   - name: supplier_id
     type: string
-    description: Unique identifier assigned to each supplier in the procurement system, used to track and reference supplier records across transactions.
+    description: Unique identifier assigned to each supplier in the procurement system, used to track and reference
+      supplier records across transactions.
   - name: supplier_name
     type: string
-
+    description: The supplier's trading name.
 source:
   type: landing
   path: '{landing_root}/supplier'

@@ -2,6 +2,8 @@
 version: 1.0.0
 
 info:
+  data_product: sales_reconciliation
+  data_product_output: gold_fact_sales_reconciliation
   title: Gold — Fact Sales Reconciliation
   target_layer: gold
   description: 'grain: one row per line of the bridge from the existing warehouse net sales

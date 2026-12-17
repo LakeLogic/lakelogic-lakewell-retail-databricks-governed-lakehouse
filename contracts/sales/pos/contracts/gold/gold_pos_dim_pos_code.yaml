@@ -1,6 +1,8 @@
 version: 1.0.0
 
 info:
+  data_product: till_sales
+  data_product_output: gold_pos_dim_pos_code
   title: Gold — Dim Pos Code
   target_layer: gold
   description: 'grain: one row per pos_code'
