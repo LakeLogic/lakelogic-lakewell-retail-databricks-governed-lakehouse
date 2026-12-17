@@ -108,6 +108,13 @@ compliance:
   risk_triggers: []
   purpose: Cross-domain reporting (store trading, stock cover and a consented member view) built from the other 
     domains' Gold and Silver tables. No names, e-mails, phones or card numbers are stored.
+  # Medium risk, so the DPO reviews it. LakeWell-Retail is fictional: the review is part of the demo.
+  dpo_reviewed: true
+  dpo_review:
+    reviewed_by: LakeWell Data Protection Officer
+    reviewed_on: '2026-12-04'
+    outcome: Approved. Medium risk; no direct identifiers are stored, and the member view holds only members who
+      consented to profiling.
 
 observatory:
   api_key: ''

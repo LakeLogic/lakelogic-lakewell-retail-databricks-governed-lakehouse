@@ -1,4 +1,4 @@
-# LakeWell: A governed retail lakehouse on Databricks
+# LakeWell: a governed retail lakehouse
 
 **How much of the sales figure can be tied to members, and why do two net sales figures differ?**
 
@@ -15,8 +15,8 @@ LakeWell is fictional and all data is synthetic. Margin and repeat purchase are 
 | Contracts | 78: 20 Bronze, 21 Silver, 37 Gold |
 | Data products | 17, each owned by one domain |
 | Sources | CSV, JSON and Parquet files, and PDF delivery notes |
-| Storage | One Unity Catalog catalog per domain, with quarantine and run log tables |
-| Delivery | Databricks Asset Bundle, one job per system plus operations |
+| Platform | None needed: the contracts are the blueprint. Optional examples run it on Databricks or Microsoft Fabric |
+| Optional delivery | [`platform/databricks`](platform/databricks): an Asset Bundle, one job per system. [`platform/fabric`](platform/fabric): data pipelines and shared notebooks |
 | Runtime | [LakeLogic Core](https://github.com/LakeLogic/LakeLogic) 2.12.0 or later, spec in [Open Lakehouse Contract](https://github.com/LakeLogic/open-lakehouse-contract) |
 
 ## The business it describes
@@ -142,6 +142,10 @@ The data generator plants these on purpose. The last column says what the contra
 To change the report, edit `make_report.py` and run it again. Publish with `deploy_to_fabric.py`.
 
 ## Run it
+
+The contracts need no platform: LakeLogic reads, checks and explains them as they are. To build the tables, use one of the optional examples below. The Databricks one is the one that has been run end to end; the Fabric one has not.
+
+### On Databricks
 
 You need a signed-in Databricks CLI, Unity Catalog, and permission to create catalogs. Storage is the metastore's own unless you set `catalog_storage_root` in [`databricks.yml`](platform/databricks/databricks.yml).
 
